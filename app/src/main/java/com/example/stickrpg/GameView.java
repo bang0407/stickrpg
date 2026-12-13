@@ -721,6 +721,13 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
                 break;
             }
             case 1: case 18: {     // 불꽃 날개: 어깨에서 퍼지는 불깃
+                if (fruit == F_DRAGON || fruit == F_EREBUS) {      // 용 열매: 구름을 타고 난다
+                    if (behind) return;
+                    boolean blk = fruit == F_EREBUS;
+                    for (int i = 0; i < 5; i++) { float cx = px + (i - 2) * 11, cy = py + 8 + sin(t * 0.1f + i) * 2; fill(); col(blk ? 0xFF2A2234 : 0xFFFFFFFF, 235); c.drawCircle(cx, cy, 11 - Math.abs(i - 2) * 2, pt); }
+                    stroke(1.6f); col(blk ? 0xFF8A3AFF : 0xFF7AB8E8, 255); rf.left = px - 6; rf.top = py + 2; rf.right = px + 6; rf.bottom = py + 14; c.drawArc(rf, 90, 270, false, pt);
+                    return;
+                }
                 if (!behind) return;
                 int wc = flyElem == 18 ? 0xFF8A3AFF : 0xFFFF7A22, core = flyElem == 18 ? 0xFFE0B0FF : 0xFFFFE07A;
                 float flap = sin(t * 0.22f);
@@ -3516,58 +3523,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         c.save(); c.translate(x, y); c.scale(face, 1);
         if (morphAnim > 0) { float s = 1 - morphAnim / 30f * 0.5f; c.scale(s, s); }
         if (kind == F_DRAGON || kind == F_EREBUS) {
-            boolean blk = kind == F_EREBUS;
-            int body = blk ? 0xFF1C1428 : 0xFFC8321E, belly = blk ? 0xFF3A2A50 : 0xFFF0C060, wing = blk ? 0xFF3A1A5A : 0xFF8A1E14, glowC = blk ? 0xFF9A4AFF : 0xFFFF8A2A;
-            float bob = sin(t * 0.08f) * 4, flap = sin(t * (diveT > 0 ? 0.6f : 0.18f));
-            float by = -70 + bob;
-            glowE(c, 0, by, 120, 70, glowC, blk ? 90 : 50);
-            // 먼쪽 날개
-            drawWing(c, -10, by - 12, flap, lerpColor(wing, 0xFF000000, 0.35f), a, 0.85f);
-            // 꼬리
-            path.reset(); path.moveTo(-30, by + 4);
-            path.cubicTo(-80, by + 20 + sin(t * 0.1f) * 10, -120, by - 10 + sin(t * 0.1f + 1) * 16, -150, by + 6 + sin(t * 0.1f + 2) * 18);
-            stroke(16); col(body, a); c.drawPath(path, pt);
-            stroke(9); col(lerpColor(body, 0xFF000000, 0.15f), a); c.drawPath(path, pt);
-            fill(); col(belly, a); float tx = -150, ty = by + 6 + sin(t * 0.1f + 2) * 18;
-            path.reset(); path.moveTo(tx, ty); path.lineTo(tx - 16, ty - 10); path.lineTo(tx - 10, ty + 6); path.close(); c.drawPath(path, pt);
-            // 몸통
-            fill(); col(body, a); c.drawOval(new RectF(-48, by - 20, 30, by + 22), pt);
-            col(belly, a); c.drawOval(new RectF(-40, by + 2, 24, by + 20), pt);
-            stroke(2.5f); col(INK, a); c.drawOval(new RectF(-48, by - 20, 30, by + 22), pt);
-            // 등가시
-            fill(); col(blk ? 0xFF6A3AA8 : 0xFFF0C060, a);
-            for (int i = 0; i < 5; i++) { float sx = -40 + i * 14; path.reset(); path.moveTo(sx - 5, by - 17); path.lineTo(sx, by - 30); path.lineTo(sx + 5, by - 17); path.close(); c.drawPath(path, pt); }
-            // 다리
-            stroke(7); col(body, a); c.drawLine(-28, by + 16, -32, by + 34, pt); c.drawLine(10, by + 16, 14, by + 32, pt);
-            stroke(2); col(INK, a); c.drawLine(-32, by + 34, -38, by + 36, pt); c.drawLine(14, by + 32, 8, by + 34, pt);
-            // 목
-            float nx = 52, ny = by - 34 + sin(t * 0.06f) * 3;
-            path.reset(); path.moveTo(18, by - 8); path.quadTo(40, by - 10, nx, ny);
-            stroke(20); col(body, a); c.drawPath(path, pt);
-            stroke(9); col(belly, a); path.reset(); path.moveTo(20, by + 2); path.quadTo(42, by - 2, nx + 2, ny + 8); c.drawPath(path, pt);
-            // 머리
-            boolean open = streamT > 0 || biteT > 0;
-            float jaw = open ? 0.45f + 0.1f * sin(t * 0.5f) : 0.08f;
-            c.save(); c.translate(nx, ny);
-            fill(); col(body, a);
-            path.reset(); path.moveTo(-10, -12); path.quadTo(10, -20, 36, -8); path.lineTo(40, -2); path.lineTo(8, 0); path.quadTo(-8, 6, -14, -2); path.close(); c.drawPath(path, pt);
-            stroke(2.5f); col(INK, a); c.drawPath(path, pt);
-            c.save(); c.rotate((float) Math.toDegrees(jaw), 0, -1);
-            fill(); col(lerpColor(body, 0xFF000000, 0.2f), a);
-            path.reset(); path.moveTo(-6, 0); path.lineTo(34, 2); path.lineTo(30, 8); path.quadTo(8, 10, -6, 4); path.close(); c.drawPath(path, pt);
-            stroke(2); col(INK, a); c.drawPath(path, pt);
-            fill(); col(0xFFFFFFF0, a); for (int i = 0; i < 4; i++) { path.reset(); path.moveTo(10 + i * 6, 2); path.lineTo(13 + i * 6, -3); path.lineTo(16 + i * 6, 2); path.close(); c.drawPath(path, pt); }
-            c.restore();
-            if (open) glow(c, 38, 0, 22, glowC, 230);
-            // 뿔
-            fill(); col(blk ? 0xFF9A6AD8 : 0xFFF0E0B0, a);
-            path.reset(); path.moveTo(-6, -12); path.quadTo(-24, -26, -34, -22); path.quadTo(-20, -20, -10, -8); path.close(); c.drawPath(path, pt);
-            stroke(1.6f); col(INK, a); c.drawPath(path, pt);
-            glow(c, 14, -10, 10, blk ? 0xFFC070FF : 0xFFFFE04A, 255);
-            fill(); col(blk ? 0xFFE0B0FF : 0xFFFFF080, a); c.drawOval(new RectF(10, -13, 19, -8), pt);
-            c.restore();
-            // 가까운 날개
-            drawWing(c, -4, by - 14, flap, wing, a, 1);
+            drawEastDragon(c, kind == F_EREBUS, a, t);
         } else if (kind == F_TREX) {
             int body = 0xFF5A6A32, belly = 0xFFC8B880;
             float walk = Math.abs(pvx) > 0.4f ? pWalk : 0, bob = Math.abs(sin(walk)) * 3;
@@ -3641,6 +3597,127 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             if (tick % 5 == 0) addFx(F_DRIP, x + face * rnd(-30, 30), y - rnd(50, 110), 0, 0.5f, 80, rnd(3, 5), 0xFF9A3AC8);
         }
         c.restore();
+    }
+
+    // 동양 용 (용용: 청룡 / 에레보스: 흑룡) — 날개 없이 몸을 굽이치며 떠다닌다
+    private final float[] dsx = new float[26], dsy = new float[26];
+    private void drawEastDragon(Canvas c, boolean blk, int a, float t) {
+        int body = blk ? 0xFF16121C : 0xFF2E8FD0, body2 = blk ? 0xFF2A2234 : 0xFF6CC4F0, belly = blk ? 0xFF5A4A3A : 0xFFF2DC8A;
+        int mane = blk ? 0xFF0A080E : 0xFFF4F4F4, horn = blk ? 0xFFE8DCC0 : 0xFFF0E2B0, eye = blk ? 0xFFFF5A1A : 0xFFFFE04A;
+        int n = dsx.length;
+        float sp = diveT > 0 ? 0.25f : 0.09f;
+        // 척추: 머리(0)에서 꼬리(n-1)로, 사인파로 굽이친다
+        for (int i = 0; i < n; i++) {
+            float s = i / (float) (n - 1);
+            dsx[i] = 70 - s * 300;
+            dsy[i] = -86 + sin(s * 7.5f - t * sp) * 26 * (0.35f + s) + s * 30;
+        }
+        if (diveT > 0) for (int i = 0; i < n; i++) dsy[i] -= (n - i) * 2.2f;
+        // 구름 (발밑)
+        for (int i = 0; i < 4; i++) {
+            float cx = dsx[6 + i * 5], cy = dsy[6 + i * 5] + 26;
+            fill(); col(blk ? 0xFF3A3040 : 0xFFFFFFFF, (int) (a * 0.75f)); c.drawCircle(cx, cy, 14, pt); c.drawCircle(cx + 14, cy + 2, 11, pt); c.drawCircle(cx - 13, cy + 3, 10, pt);
+            stroke(1.6f); col(blk ? 0xFF8A7A9A : 0xFF9AB8D8, a);
+            rf.left = cx - 8; rf.top = cy - 8; rf.right = cx + 8; rf.bottom = cy + 8; c.drawArc(rf, 90, 270, false, pt);
+        }
+        if (blk) glowE(c, dsx[n / 2], dsy[n / 2], 190, 80, 0xFF7A2AE0, 70);
+        // 갈기(등 위) — 몸보다 먼저
+        for (int i = 2; i < n - 2; i += 2) {
+            float s = i / (float) (n - 1), r = rad(s);
+            float nx = dsy[i + 1] - dsy[i - 1], ny = -(dsx[i + 1] - dsx[i - 1]); float l = (float) Math.hypot(nx, ny) + 0.01f; nx /= l; ny /= l;
+            if (ny > 0) { nx = -nx; ny = -ny; }
+            float bx = dsx[i] + nx * r * 0.7f, by = dsy[i] + ny * r * 0.7f, len = (blk ? 24 : 16) * (1 - s * 0.5f) + 4 * sin(t * 0.2f + i);
+            fill(); col(mane, a);
+            path.reset(); path.moveTo(bx - 6, by); path.quadTo(bx + nx * len * 0.6f + 6, by + ny * len * 0.6f, bx + nx * len + 12, by + ny * len - 2); path.quadTo(bx + nx * len * 0.3f + 8, by + ny * len * 0.3f, bx + 8, by); path.close();
+            c.drawPath(path, pt);
+            if (blk && i % 4 == 0 && tick % 3 == 0) addFx(F_SMOKE, px + pface * (bx), py + by, -pface * 0.6f, -0.8f, 30, rnd(5, 9), 0xFF0E0A14);
+        }
+        // 몸통 다각형
+        path.reset();
+        for (int i = 0; i < n; i++) { float[] q = edge(i, 1); if (i == 0) path.moveTo(q[0], q[1]); else path.lineTo(q[0], q[1]); }
+        for (int i = n - 1; i >= 0; i--) { float[] q = edge(i, -1); path.lineTo(q[0], q[1]); }
+        path.close();
+        fill(); col(body, a); c.drawPath(path, pt);
+        // 배 비늘 띠
+        stroke(1); 
+        for (int i = 1; i < n - 1; i++) {
+            float s = i / (float) (n - 1), r = rad(s);
+            float[] lo = edge(i, -1);
+            float cx = (lo[0] * 2 + dsx[i]) / 3, cy = (lo[1] * 2 + dsy[i]) / 3;
+            fill(); col(belly, a); c.drawCircle(cx, cy, r * 0.45f, pt);
+            stroke(1.2f); col(lerpColor(belly, 0xFF000000, 0.35f), a); c.drawLine(cx - r * 0.4f, cy, cx + r * 0.4f, cy, pt);
+        }
+        // 등 비늘 무늬
+        for (int i = 1; i < n - 1; i += 1) {
+            float s = i / (float) (n - 1), r = rad(s);
+            stroke(1.4f); col(body2, (int) (a * 0.8f));
+            rf.left = dsx[i] - r * 0.5f; rf.right = dsx[i] + r * 0.5f; rf.top = dsy[i] - r * 0.6f; rf.bottom = dsy[i] + r * 0.2f;
+            c.drawArc(rf, 200, 140, false, pt);
+        }
+        stroke(2.4f); col(INK, a); c.drawPath(path, pt);
+        // 다리 2쌍 (발톱)
+        for (int li : new int[]{5, 15}) {
+            float s = li / (float) (n - 1), r = rad(s);
+            float[] lo = edge(li, -1);
+            float sw = sin(t * 0.15f + li) * 0.4f;
+            float kx = lo[0] + 10 + sw * 8, ky = lo[1] + 14, fx2 = kx + 10, fy = ky + 8;
+            stroke(r * 0.55f); col(body, a); c.drawLine(lo[0], lo[1] - 2, kx, ky, pt); c.drawLine(kx, ky, fx2, fy, pt);
+            stroke(2); col(horn, a); for (int k = -1; k <= 1; k++) c.drawLine(fx2, fy, fx2 + 6, fy + 4 + k * 4, pt);
+        }
+        // 꼬리 끝 털
+        fill(); col(mane, a);
+        float tx = dsx[n - 1], ty = dsy[n - 1];
+        path.reset(); path.moveTo(tx + 4, ty - 4); path.quadTo(tx - 20, ty - 18 + sin(t * 0.2f) * 6, tx - 34, ty - 6); path.quadTo(tx - 18, ty + 2, tx - 30, ty + 12); path.quadTo(tx - 10, ty + 8, tx + 4, ty + 5); path.close(); c.drawPath(path, pt);
+        // 머리
+        float hx = dsx[0], hy = dsy[0];
+        float ang = (float) Math.atan2(dsy[0] - dsy[2], dsx[0] - dsx[2]);
+        boolean open = streamT > 0 || biteT > 0;
+        float jaw = open ? 0.5f + 0.08f * sin(t * 0.5f) : 0.1f;
+        c.save(); c.translate(hx, hy); c.rotate((float) Math.toDegrees(ang * 0.6f));
+        // 목 갈기
+        fill(); col(mane, a);
+        for (int k = 0; k < 4; k++) { path.reset(); path.moveTo(-6, -10 + k * 6); path.quadTo(-26 - k * 4, -18 + k * 8 + sin(t * 0.2f + k) * 4, -40 - k * 3, -12 + k * 10); path.quadTo(-22, -4 + k * 6, -6, -4 + k * 6); path.close(); c.drawPath(path, pt); }
+        // 뿔 (사슴뿔처럼 갈라진다)
+        c.save(); if (blk) { c.translate(2, -14); c.scale(1.6f, 1.6f); c.translate(-2, 14); }
+        stroke(4); col(horn, a);
+        c.drawLine(2, -14, -22, -38, pt); c.drawLine(-12, -27, -8, -44, pt); c.drawLine(-22, -38, -34, -42, pt); c.drawLine(-22, -38, -20, -54, pt);
+        c.drawLine(10, -14, -6, -42, pt); c.drawLine(-2, -32, 6, -46, pt);
+        stroke(1.5f); col(INK, a); c.drawLine(2, -14, -22, -38, pt);
+        c.restore();
+        // 위턱 + 주둥이
+        fill(); col(body, a);
+        path.reset(); path.moveTo(-10, -14); path.quadTo(14, -22, 34, -14); path.quadTo(48, -14, 52, -6); path.lineTo(50, 0); path.lineTo(6, 2); path.quadTo(-10, 4, -14, -4); path.close(); c.drawPath(path, pt);
+        stroke(2.4f); col(INK, a); c.drawPath(path, pt);
+        fill(); col(belly, a); c.drawOval(new RectF(36, -12, 50, -6), pt);   // 코
+        // 아래턱
+        c.save(); c.rotate((float) Math.toDegrees(jaw), 0, 0);
+        fill(); col(lerpColor(body, 0xFF000000, 0.2f), a);
+        path.reset(); path.moveTo(-6, 0); path.lineTo(46, 2); path.lineTo(40, 9); path.quadTo(10, 12, -6, 5); path.close(); c.drawPath(path, pt);
+        stroke(2); col(INK, a); c.drawPath(path, pt);
+        fill(); col(0xFFE0303A, a); c.drawRect(6, 1, 38, 4, pt);   // 혀
+        fill(); col(0xFFFFFFF0, a); for (int i = 0; i < 5; i++) { path.reset(); path.moveTo(10 + i * 7, 2); path.lineTo(13 + i * 7, -4); path.lineTo(16 + i * 7, 2); path.close(); c.drawPath(path, pt); }
+        c.restore();
+        fill(); col(0xFFFFFFF0, a); for (int i = 0; i < 5; i++) { path.reset(); path.moveTo(10 + i * 7, 0); path.lineTo(13 + i * 7, 6); path.lineTo(16 + i * 7, 0); path.close(); c.drawPath(path, pt); }
+        if (open) glow(c, 52, 0, 24, blk ? 0xFF9A4AFF : 0xFF7AD0FF, 220);
+        // 수염
+        stroke(1.8f); col(blk ? 0xFFE8DCC0 : 0xFFFFFFFF, a);
+        path.reset(); path.moveTo(40, -6); path.cubicTo(20, 10 + sin(t * 0.1f) * 6, 0, 30, -30, 26 + sin(t * 0.12f) * 8); c.drawPath(path, pt);
+        path.reset(); path.moveTo(44, -8); path.cubicTo(30, -30, 10, -26 + sin(t * 0.1f + 1) * 6, -20, -40); c.drawPath(path, pt);
+        // 눈 + 눈썹 장식
+        glow(c, 18, -12, 12, eye, 255);
+        fill(); col(eye, a); c.drawOval(new RectF(12, -15, 24, -9), pt); col(INK, a); c.drawCircle(19, -12, 1.8f, pt);
+        stroke(2.4f); col(blk ? 0xFFC8963A : 0xFFF0E2B0, a); c.drawLine(8, -18, 26, -16, pt);
+        if (blk) { fill(); col(0xFFC8302A, a); c.drawCircle(0, -16, 3, pt); col(0xFFC8963A, a); c.drawCircle(0, -16, 1.6f, pt); }
+        c.restore();
+    }
+    private float rad(float s) { return 17 * (1 - s * 0.72f) + 3; }
+    private float[] edge(int i, int side) {
+        int n = dsx.length; float s = i / (float) (n - 1), r = rad(s);
+        int a0 = Math.max(0, i - 1), a1 = Math.min(n - 1, i + 1);
+        float tx = dsx[a1] - dsx[a0], ty = dsy[a1] - dsy[a0], l = (float) Math.hypot(tx, ty) + 0.01f;
+        float nx = -ty / l, ny = tx / l;            // 아래쪽 법선
+        if (ny < 0) { nx = -nx; ny = -ny; }
+        return new float[]{dsx[i] - side * nx * r, dsy[i] - side * ny * r};
     }
     private void drawWing(Canvas c, float x, float y, float flap, int color, int a, float s) {
         float tipY = y - 70 * s - flap * 50 * s, tipX = x - 40 * s;
