@@ -71,14 +71,14 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
     private static int seaAt(float x) { return inSea(x) ? (int) (x / ISL_STEP) : -1; }
 
     // ================= 원소 =================
-    // 0 없음 1 불꽃 2 얼음 3 번개 4 모래 5 어둠 6 빛 7 마그마 8 폭탄 9 중력 10 연기 11 물 12 회전 13 가스 14 눈 15 지진 16 레이저 17 독 18 흑염
+    // 0 없음 1 불꽃 2 얼음 3 번개 4 모래 5 어둠 6 빛 7 마그마 8 폭탄 9 중력 10 연기 11 물 12 회전 13 가스 14 눈 15 지진 16 레이저 17 독 18 루인(에레보스)
     private static final int[] ECOL = {0xFFFFFFFF, 0xFFFF6A1F, 0xFF7FD3FF, 0xFFFFE04A, 0xFFD9B36A, 0xFF6A2A8A, 0xFFFFF4A0,
-            0xFFD8321C, 0xFF555555, 0xFF8A4FD8, 0xFFA8A8A8, 0xFF3FA0FF, 0xFFDDE0F0, 0xFFB08AE0, 0xFFF4FAFF, 0xFFEFEFD8, 0xFFFF4A4A, 0xFFB04AF0, 0xFF8A3AFF};
+            0xFFD8321C, 0xFF555555, 0xFF8A4FD8, 0xFFA8A8A8, 0xFF3FA0FF, 0xFFDDE0F0, 0xFFB08AE0, 0xFFF4FAFF, 0xFFEFEFD8, 0xFFFF4A4A, 0xFFB04AF0, 0xFF5AD8FF};
 
     // ================= 열매 (킹 레거시 1st Sea 기준) =================
     private static final String[] FRUIT = {"없음", "스핀 열매", "폭탄 열매", "연기 열매", "모래 열매", "얼음 열매", "어둠 열매", "마그마 열매",
             "럼블 열매", "불꽃 열매", "빛 열매", "가스 열매", "눈 열매", "지진 열매", "중력 열매",
-            "용용 열매", "에레보스 열매", "독독 열매", "티렉스 열매"};
+            "드래곤 열매", "에레보스 열매", "독독 열매", "티렉스 열매"};
     private static final int NF = 18;
     private static final int F_DRAGON = 15, F_EREBUS = 16, F_VENOM = 17, F_TREX = 18;
     private static final int[] F_ELEM = {0, 12, 8, 10, 4, 2, 5, 7, 3, 1, 6, 13, 14, 15, 9, 1, 18, 17, 0};
@@ -110,19 +110,19 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             {{P_BEAM, 14, 300, 0}, {P_PROJ, 18, 900, 250}, {P_BURST, 20, 600, 500}, {P_SKY, 26, 900, 1500}, {P_TP, 14, 600, 300}},
             {{P_PROJ, 15, 240, 0}, {P_LINE, 15, 480, 200}, {P_BEAM, 20, 420, 300}, {P_BURST, 26, 1500, 400}, {P_SKY, 34, 2400, 1500}},
             {{P_LINE, 12, 300, 0}, {P_SKY, 20, 600, 50}, {P_FLY, 0, 450, 100}, {P_SKY, 24, 1080, 150}, {P_PROJ, 28, 1200, 250}},
-            {{P_BEAM, 14, 360, 0}, {P_PROJ, 18, 420, 100}, {P_WAVE, 16, 420, 250}, {P_MORPH, 0, 600, 500}, {P_FLY, 0, 300, 150}},
-            {{P_BEAM, 15, 360, 0}, {P_WAVE, 17, 420, 100}, {P_DASH, 18, 480, 250}, {P_MORPH, 0, 600, 600}, {P_FLY, 0, 240, 150}},
-            {{P_PROJ, 13, 300, 0}, {P_MULTI, 14, 480, 100}, {P_PULL, 8, 720, 200}, {P_MORPH, 0, 600, 400}, {P_BURST, 12, 600, 150}},
+            {{P_MULTI, 14, 390, 0}, {P_DASH, 18, 480, 500}, {P_BURST, 16, 510, 1000}, {P_MORPH, 0, 600, 1500}, {P_STREAM, 5, 1200, 2000}},
+            {{P_MULTI, 18, 390, 0}, {P_SKY, 18, 450, 200}, {P_DASH, 16, 540, 1500}, {P_MORPH, 0, 600, 5450}, X_},
+            {{P_MULTI, 10, 360, 0}, {P_STREAM, 6, 540, 100}, {P_MULTI, 14, 600, 250}, {P_MORPH, 0, 600, 500}, X_},
             {{P_SPIN, 10, 300, 0}, {P_BURST, 12, 480, 100}, {P_DASH, 16, 420, 200}, {P_MORPH, 0, 600, 400}, X_}};
     // 변신 상태 스킬 (용용 / 에레보스 / 독독 / 티렉스)
     private static final int[][][] MS = {
-            {{P_BEAM, 26, 420, 0}, {P_MULTI, 22, 540, 0}, {P_DASH, 24, 480, 0}, {P_MORPH, 0, 60, 0}, {P_HEAL, 0, 1200, 0}},
-            {{P_BEAM, 28, 420, 0}, {P_PROJ, 30, 600, 0}, {P_DASH, 26, 360, 0}, {P_MORPH, 0, 60, 0}, {P_BURST, 16, 900, 0}},
-            {{P_SKY, 22, 540, 0}, {P_MULTI, 24, 600, 0}, {P_LINE, 22, 600, 0}, {P_MORPH, 0, 60, 0}, {P_PULL, 10, 900, 0}},
+            {{P_MULTI, 24, 390, 0}, {P_PILLAR, 16, 600, 0}, {P_BURST, 26, 510, 0}, {P_MORPH, 0, 60, 0}, {P_STREAM, 9, 900, 0}},
+            {{P_MULTI, 30, 390, 0}, {P_SKY, 30, 540, 0}, {P_DASH, 30, 420, 0}, {P_MORPH, 0, 60, 0}, {P_STREAM, 12, 720, 0}},
+            {{P_PROJ, 28, 360, 0}, {P_STREAM, 9, 540, 0}, {P_MULTI, 24, 600, 0}, {P_MORPH, 0, 60, 0}, X_},
             {{P_PUNCH, 30, 240, 0}, {P_SPIN, 14, 420, 0}, {P_BURST, 26, 540, 0}, {P_MORPH, 0, 60, 0}, {P_BURST, 12, 900, 0}}};
-    private static final String[][] MS_NAME = {{"드래곤 브레스", "메테오 파이어볼", "급강하", "인간형", "용의 재생"},
-            {"칠흑의 브레스", "심연의 구", "급강하", "인간형", "공포의 포효"},
-            {"독의 비", "지옥의 히드라", "베놈 해일", "인간형", "독 안개"},
+    private static final String[][] MS_NAME = {{"블레이징 불릿", "레킹 해벅", "로어", "인간형", "드래곤 브레스"},
+            {"트리플 루인 클로", "루인 로어", "급강하", "인간형", "루인 브레스"},
+            {"베놈 볼", "히드라", "트리플 히드라", "인간형", ""},
             {"물어뜯기", "꼬리치기", "지진 발구르기", "인간형", "고대의 포효"}};
     // 각성 (V2) — 불꽃 / 빛 / 어둠 / 중력
     private static final int[] AW_FRUITS = {9, 10, 6, 14};
@@ -144,8 +144,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             {"라이트 불릿", "라이트 매그넘", "라이트 미러", "라이트 배라지", "라이트 플라이"}, {"파이어리 컷", "가스틸", "디토네이트", "가스 존", "플라이"},
             {"스노우 브레스", "임프리즌 볼", "스노우스톰", "프리고키네시스", "트랜스퍼"}, {"크랙 볼", "스맥 플로어", "디스트로이어", "더블 웨이브", "퀴버 더 월드"},
             {"플로어", "메테오", "락 플라이", "메테오 레인", "그래비티 락"},
-            {"화염 숨결", "화염구", "용 발톱", "변신: 드래곤", "비행"}, {"흑염 숨결", "어둠 발톱", "그림자 돌진", "변신: 에레보스", "비행"},
-            {"베놈 샷", "히드라", "독 늪", "변신: 베놈 데몬", "독 분사"}, {"꼬리 휘두르기", "포효", "돌진", "변신: 티렉스", ""}};
+            {"블레이징 불릿", "레킹 해벅", "로어", "풀 폼", "이그니션 브레스"}, {"트리플 루인 클로", "셀레스티얼 루인", "루이너스 임팩트", "드래곤 어센션", ""},
+            {"샷", "히드라", "트리플 히드라", "데몬", ""}, {"꼬리 휘두르기", "포효", "돌진", "변신: 티렉스", ""}};
     private static String fKeys(int f) { return f == 6 || f == 13 || f == 14 ? "ZXCVB" : "ZXCVE"; }
 
     // ================= 격투 스타일 (요구: 근접 스탯) =================
@@ -303,7 +303,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         float x, y, w, h, vx, vy, kbx, kby, ox, oy, dmg;
         int life, elem, stun, freeze, tick, tickT, kind, delay, age, face, col, src;
         boolean fromP, follow, pierce, proj;
-        float grav, p1, p2; int land; boolean home;
+        float grav, p1, p2, rot; int land; boolean home;
         final HashSet<Object> hit = new HashSet<>();
     }
     private final ArrayList<Atk> atks = new ArrayList<>();
@@ -400,14 +400,20 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             }
         }
         // 지속 발사형(스트림)
-        int st = sid == 103 ? 70 : sid == 492 ? 70 : sid == 150 || sid == 160 ? 45 : sid == 350 || sid == 360 ? 75 : sid == 120 ? 40 : 0;
+        int st = sid == 103 ? 70 : sid == 492 ? 70 : sid == 154 ? 90 : sid == 354 ? 110 : sid == 364 ? 60 : sid == 171 || sid == 371 ? 50 : sid == 120 ? 40 : 0;
         if (st > 0) {
             streamT = st; streamSid = sid; streamDmg = dmg; streamEl = el;
-            if (sid == 150 || sid == 160 || sid == 350 || sid == 360 || sid == 120) {
-                boolean big = sid >= 350;
-                Atk a = hitbox(big ? 150 : 95, big ? -20 : -38, big ? 230 : 150, big ? 90 : 60, dmg / 6f, st);
-                a.follow = true; a.tick = 7; a.elem = el; a.kind = 67; a.stun = 10; a.kbx = pface * 1.2f; a.p1 = big ? 1.7f : 1;
+            if (sid == 154 || sid == 354 || sid == 120) {        // 브레스: 입에서 뿜는 불길 원뿔
+                boolean big = sid == 354;
+                float mx = mouthX() - px, my = mouthY() - py, len = big ? 260 : sid == 120 ? 150 : 170;
+                Atk a = hitbox(mx * pface + len / 2, my + (big ? 18 : 6), len, big ? 100 : 64, dmg / 6f, st);
+                a.ox = Math.abs(mx) + len / 2; a.follow = true; a.tick = 7; a.elem = el; a.kind = 67; a.stun = 10; a.kbx = pface * 1.2f; a.p1 = big ? 1.6f : 1;
                 applyElem(a);
+            }
+            if (sid == 364) {                                   // 루인 브레스: 빔 → 끝나면 에너지 기둥
+                float mx = Math.abs(mouthX() - px), my = mouthY() - py;
+                Atk a = hitbox(mx + 170, my, 340, 46, dmg / 5f, st);
+                a.ox = mx + 170; a.follow = true; a.tick = 6; a.elem = 18; a.kind = 21; a.p1 = 1.4f; a.stun = 14; applyElem(a);
             }
             return;
         }
@@ -442,14 +448,28 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
                 }
                 break;
             }
-            case 150: case 350: case 160: case 360: {   // 브레스
-                boolean blk = streamSid == 160 || streamSid == 360;
-                float len = streamSid >= 350 ? 230 : 150;
-                for (int i = 0; i < (streamSid >= 350 ? 5 : 3); i++) {
-                    float t = rnd(0, 1), sp = rnd(5, 9);
-                    addFx(F_FIRE, hx + pface * t * 20, hy + rnd(-4, 4), pface * sp, rnd(-1.2f, 1.2f) * (0.5f + t), len / sp * 0.9f, rnd(6, 13) * (streamSid >= 350 ? 1.4f : 1), blk ? 2 : 0);
+            case 154: case 354: {   // 이그니션 / 드래곤 브레스
+                float mx = mouthX(), my = mouthY(), len = streamSid == 354 ? 260 : 170;
+                for (int i = 0; i < (streamSid == 354 ? 4 : 2); i++) addFx(F_FIRE, mx + pface * rnd(len * 0.5f, len), my + rnd(-20, 20) * (streamSid == 354 ? 1.6f : 1), pface * rnd(1, 3), rnd(-1.5f, -0.3f), rnd(14, 22), rnd(5, 9), 0);
+                if (streamT % 4 == 0) addFx(F_SMOKE, mx + pface * len, my - 10, pface * 0.8f, -0.9f, 50, rnd(10, 16), 0xFF3A2A2A);
+                shake = Math.max(shake, 1.5f);
+                break;
+            }
+            case 364: {   // 루인 브레스
+                float mx = mouthX(), my = mouthY();
+                if (streamT % 2 == 0) addFx(F_SPARK, mx + pface * rnd(0, 340), my + rnd(-14, 14), pface * rnd(2, 6), rnd(-2, 2), 14, 0, 0xFF5AD8FF);
+                glowFxAt(mx, my);
+                if (streamT == 1) { timer(mx + pface * 320, gyAt(mx + pface * 320), 0, streamDmg * 4, 18, 3, 2.2f); }
+                shake = Math.max(shake, 2.5f);
+                break;
+            }
+            case 171: case 371: {   // 히드라: 독 뱀을 연달아 쏜다
+                if (streamT % 5 == 0) {
+                    boolean red = streamSid == 371;
+                    float hx2 = mouthX(), hy2 = mouthY() + (red ? 30 : 20);
+                    Atk a = pa(hx2, hy2, pface * rnd(6, 8), rnd(-1.6f, 1.2f), red ? 54 : 40, red ? 40 : 30, streamDmg, 48, 110, 17);
+                    a.col = red ? 0xFFC8203A : 0xFFA040E0; a.pierce = true; a.tick = 14; a.p1 = red ? 1.5f : 1.05f;
                 }
-                if (blk && streamT % 2 == 0) addFx(F_SMOKE, hx + pface * rnd(40, len), hy + rnd(-20, 20), pface * 1.5f, -0.6f, 40, rnd(10, 18), 0xFF1A0E26);
                 break;
             }
             case 120: {   // 스노우 브레스
@@ -460,9 +480,10 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         }
     }
 
+    private void glowFxAt(float x, float y) { if (tick % 3 == 0) addFx(F_FLARE, x, y, 0, 0, 6, 34, 0xFF5AD8FF); }
     private void fruitCast(int sid, int el, float dmg) {
         float hx = px + pface * 28, hy = py - 38;
-        if (morph > 0) { hx = px + pface * 70; hy = py - 46; }
+        if (morph > 0) { hx = mouthX(); hy = mouthY(); }
         float gy = gyAt(px);
         switch (sid) {
             // ---------- 스핀 ----------
@@ -594,40 +615,66 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             case 544: { float tx = targetX(170);
                 Atk a = pa(tx - pface * 140, py - 420, pface * 2.2f, 7, 260, 260, dmg, 50, 160, 9); a.grav = 0.08f; a.land = 3; a.p1 = 3.6f; a.pierce = true;
                 Atk f = zone(tx, gyAt(tx) - 70, 320, 150, dmg / 5f, 62, 80, 12, 9); f.p1 = 1.8f; impactT = 12; impactC = ECOL[9]; break; }
-            // ---------- 용용 / 에레보스 (인간형) ----------
-            case 151: { Atk a = pa(hx, hy, pface * 9, 0, 40, 40, dmg, 20, 70, 1); a.land = 1; break; }
-            case 152: case 161: {
-                boolean blk = sid == 161; int c = blk ? 0xFFB070FF : 0xFFFF8A3A;
-                for (int i = 0; i < 3; i++) { Fx f = addSlash(px + pface * 40, py - 52 + i * 16, 0.15f, 50, c); f.face = pface; }
-                Atk a = hitbox(44, -38, 90, 70, dmg, 1); a.elem = blk ? 18 : 1; a.stun = 26; a.kbx = pface * 6;
-                if (blk) { Atk w = pa(hx, hy, pface * 10, 0, 40, 84, dmg * 0.7f, 9, 40, 18); w.pierce = true; w.col = 0xFF9A50FF; }
+            // ---------- 드래곤 (인간형) ----------
+            case 150: case 350: {   // 블레이징 불릿: 목표 지점에 불덩이 여러 개
+                boolean m = sid == 350; float tx = targetX(170); int n = m ? 9 : 5;
+                for (int i = 0; i < n; i++) {
+                    float dx = tx + rnd(-60, 60) * (m ? 1.6f : 1) - hx, t2 = 26;
+                    Atk a = pa(hx, hy, dx / t2, -7, m ? 34 : 26, m ? 34 : 26, dmg / (m ? 3 : 2.5f), 20, 80, 1); a.grav = 0.5f; a.land = 2; a.p1 = m ? 0.8f : 0.6f; a.delay = i * 3; a.pierce = true;
+                }
                 break;
             }
+            case 151: {   // 레킹 해벅: 앞으로 돌진하며 적을 붙잡는다
+                startDash(dmg, 1, 13, 18, 60); grabT = 18; break;
+            }
+            case 351: {   // 변신 레킹 해벅: 제자리에서 돌며 보라색 폭풍
+                Atk a = zone(px, py - 70, 300, 190, dmg / 4f, 49, 110, 8, 9); a.follow = true; a.ox = 0; a.oy = -70; a.p1 = 1.5f; a.col = 0xFF7A2AC8; a.stun = 20; a.kby = -4;
+                spinT = 30; break;
+            }
+            case 152: case 352: {   // 로어: 보라색 원형 충격파
+                boolean m = sid == 352; float mx = mouthX(), my = mouthY();
+                for (int i = 0; i < 4; i++) addFx(F_RING, mx, my, 0, 0, 18 + i * 6, (m ? 120 : 70) + i * (m ? 60 : 36), 0xFFB04AFF);
+                addFx(F_FLARE, mx, my, 0, 0, 16, m ? 120 : 70, 0xFFB04AFF);
+                Atk a = new Atk(); a.fromP = true; a.x = mx; a.y = my; a.w = m ? 420 : 260; a.h = m ? 300 : 180; a.dmg = dmg; a.life = 24; a.tick = 3; a.elem = 9; a.stun = 50; a.face = pface; a.src = slot; atks.add(a);
+                shake = 12; zoom = 1.07f; biteT = 26; break;
+            }
+            // ---------- 에레보스 (인간형) ----------
+            case 160: case 360: {   // 트리플 루인 클로: 앞·위·아래로 발톱 3개
+                boolean m = sid == 360;
+                if (m) { hx = px + pface * 60; hy = py - 96; }
+                for (int i = -1; i <= 1; i++) {
+                    Atk a = pa(hx, hy + i * 6, pface * 11, i * 3.2f, m ? 70 : 48, m ? 60 : 44, dmg / 2f, 78, m ? 36 : 30, 18);
+                    a.pierce = true; a.p1 = m ? 1.5f : 1; a.rot = i * 0.3f;
+                }
+                break;
+            }
+            case 161: case 361: {   // 셀레스티얼 루인 / 루인 로어: 하늘에서 운석 파편
+                boolean m = sid == 361; float tx = targetX(170); int n = m ? 10 : 7;
+                if (m) for (int i = 0; i < 3; i++) addFx(F_RING, mouthX(), mouthY(), 0, 0, 20 + i * 6, 90 + i * 50, 0xFF5AD8FF);
+                for (int i = 0; i < n; i++) { Atk a = pa(tx + rnd(-140, 120) - pface * 70, py - 380 - i * 20, pface * 2.2f, 8, m ? 54 : 44, m ? 54 : 44, dmg / 2.4f, 50, 120, 18); a.grav = 0.12f; a.land = 3; a.p1 = m ? 1 : 0.8f; a.p2 = 2; a.delay = i * 5; a.pierce = true; }
+                break;
+            }
+            case 162: {   // 루이너스 임팩트: 돌진 후 회전 → 터지는 토네이도
+                startDash(dmg / 2f, 18, 12, 14, 56); ruinT = 16; ruinDmg = dmg; break;
+            }
             // ---------- 독독 ----------
-            case 170: { Atk a = pa(hx, hy, pface * 8, -2.5f, 28, 28, dmg, 71, 90, 17); a.grav = 0.14f; a.land = 4; break; }
-            case 171: for (int i = 0; i < 2; i++) { Atk a = pa(hx, hy + i * 20 - 10, pface * 7, 0, 44, 32, dmg, 48, 120, 17); a.col = 0xFFA040E0; a.home = true; a.pierce = true; a.tick = 14; a.p1 = 1.1f; a.delay = i * 8; } break;
-            case 172: { float tx = px + pface * 120; Atk a = zone(tx, gyAt(tx) - 8, 240, 30, dmg / 3f, 66, 300, 18, 17); break; }
-            case 174: { Atk a = zone(px, py - 40, 260, 120, dmg / 2f, 59, 60, 12, 17); a.col = 0xFFA040E0; a.p2 = 3;
-                for (int i = 0; i < 20; i++) addFx(F_PUFF, px, py - 40, rnd(-6, 6), rnd(-3, 2), rnd(30, 44), rnd(8, 14), 0xFF9A3AC8); break; }
+            case 170: {   // 샷: 독 방울을 흩뿌린다
+                for (int i = 0; i < 12; i++) { Atk a = pa(hx, hy, pface * rnd(5, 9), rnd(-5, -1), 14, 14, dmg / 4f, 71, 80, 17); a.grav = 0.32f; a.land = 6; a.delay = i / 2; }
+                break;
+            }
+            case 172: case 372: {   // 트리플 히드라: 3마리가 알아서 쫓아간다
+                boolean red = sid == 372;
+                for (int i = -1; i <= 1; i++) { Atk a = pa(hx, hy + i * 26, pface * 6.5f, i * 1.5f, red ? 64 : 48, red ? 46 : 34, dmg, 48, 150, 17); a.col = red ? 0xFFC8203A : 0xFF9A30E0; a.home = true; a.pierce = true; a.tick = 12; a.p1 = red ? 1.7f : 1.25f; a.delay = (i + 1) * 6; }
+                break;
+            }
+            case 370: { Atk a = pa(hx, hy, pface * 8, -2, 46, 46, dmg, 71, 90, 17); a.grav = 0.12f; a.land = 4; a.p1 = 1.8f; a.col = 0xFFC8203A; break; }
             // ---------- 티렉스 (인간형) ----------
             case 180: { Atk a = hitbox(0, -26, 170, 60, dmg, 18); a.follow = true; a.tick = 9; a.stun = 24; a.kbx = pface * 7;
                 Fx f = addSlash(px, py - 20, 1.4f, 70, 0xFFC8B08A); f.face = pface; puffs(px + pface * 50, py, 8); spinT = 18; break; }
             case 181: case 384: roar(sid == 384 ? 1.6f : 1, dmg); break;
+            case 183: break;
             case 182: startDash(dmg, 0, 12, 16, 60); break;
-            // ---------- 변신: 드래곤 ----------
-            case 351: case 361: {
-                boolean blk = sid == 361;
-                if (blk) { Atk a = pa(hx, hy, pface * 5, 0, 80, 80, dmg, 61, 120, 18); a.pierce = true; a.tick = 10; a.p1 = 1; a.p2 = 1.2f; a.land = 1; }
-                else for (int i = 0; i < 3; i++) { Atk a = pa(hx, hy, pface * (6 + i * 2.5f), -3 + i * 1.5f, 44, 44, dmg / 1.5f, 20, 100, 1); a.grav = 0.15f; a.land = 2; a.delay = i * 5; }
-                break;
-            }
-            case 352: case 362: { diveT = sid == 362 ? 26 : 34; diveDmg = dmg; break; }
-            case 364: roar(1.4f, dmg); break;
-            // ---------- 변신: 베놈 데몬 ----------
-            case 370: { float tx = targetX(160); for (int i = 0; i < 12; i++) { Atk a = pa(tx + rnd(-150, 150), py - 360 - i * 14, rnd(-0.6f, 0.6f), 8, 26, 26, dmg / 3f, 71, 110, 17); a.grav = 0.2f; a.land = 4; a.delay = i * 3; } break; }
-            case 371: for (int i = -1; i <= 1; i++) { Atk a = pa(hx, hy + i * 30, pface * 6, i * 0.8f, 70, 48, dmg, 48, 140, 17); a.col = 0xFF9A30E0; a.home = true; a.pierce = true; a.tick = 12; a.p1 = 1.8f; a.delay = (i + 1) * 6; } break;
-            case 372: { Atk a = pa(px + pface * 40, gy - 50, pface * 6, 0, 150, 100, dmg, 70, 100, 17); a.pierce = true; a.tick = 10; a.col = 0xFF8A2AD0; break; }
-            case 374: { Atk a = zone(px, py - 50, 420, 170, dmg / 3f, 59, 240, 18, 17); a.col = 0xFF9A3AC8; a.p2 = 3; a.follow = true; a.oy = -50; break; }
+            case 362: { diveT = 26; diveDmg = dmg; break; }
             // ---------- 변신: 티렉스 ----------
             case 380: { biteT = 18; Atk a = hitbox(80, -50, 100, 80, dmg, 1); a.stun = 30; a.kbx = pface * 8; a.kby = -4; addFx(F_BITE, px + pface * 96, py - 56, 0, 0, 16, 46, 0xFFFFFFFF); shake = 8; break; }
             case 381: { spinT = 28; Atk a = hitbox(0, -40, 280, 90, dmg, 28); a.follow = true; a.tick = 9; a.stun = 22; a.kbx = pface * 10; puffs(px, py, 14); break; }
@@ -659,7 +706,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             default: break;
         }
     }
-    private int barrierT;
+    private int barrierT, grabT, ruinT; private float ruinDmg;
 
     private void beamAt(float hx, float hy, float len, float h, float dmg, int el, int life) {
         Atk a = new Atk();
@@ -676,6 +723,11 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         applyElem(a); atks.add(a);
         addFx(F_SCORCH, x, gyAt(x) + 1, 0, 0, 240, 40 * sz, 0xFF1A1410);
         shake = Math.max(shake, 4);
+    }
+    private void roarSmall() {   // 드래곤 평타 막타: 포효와 함께 번개
+        addFx(F_RING, px + pface * 20, py - 56, 0, 0, 16, 60, 0xFFB04AFF);
+        for (int i = 0; i < 3; i++) bolt(px + pface * 20, py - 56, px + pface * rnd(50, 110), py - rnd(10, 90), 9);
+        Atk a = hitbox(60, -50, 110, 90, fruitDmg() * 0.6f, 1); a.elem = 3; a.stun = 24;
     }
     private void roar(float sz, float dmg) {
         for (int i = 0; i < 3; i++) addFx(F_RING, px + pface * 40, py - 60, 0, 0, 20 + i * 6, (80 + i * 50) * sz, 0xFFFFFFFF);
@@ -774,9 +826,9 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         if (morph > 0) { endMorph(); return; }
         morph = fruit; morphAnim = 30; streamT = 0;
         if (morph == F_DRAGON || morph == F_EREBUS) { pvy = -6; pOnG = false; }
-        int c = morph == F_DRAGON ? 0xFFFF7A22 : morph == F_EREBUS ? 0xFF8A3AFF : morph == F_VENOM ? 0xFFB04AF0 : 0xFFC8A060;
+        int c = morph == F_DRAGON ? 0xFFB04AFF : morph == F_EREBUS ? 0xFF5AD8FF : morph == F_VENOM ? 0xFFC8203A : 0xFFC8A060;
         for (int i = 0; i < 3; i++) addFx(F_RING, px, py - 50, 0, 0, 20 + i * 8, 80 + i * 40, c);
-        for (int i = 0; i < 40; i++) { float an = rnd(0, 6.28f); addFx(F_PUFF, px, py - 40, cos(an) * rnd(2, 7), sin(an) * rnd(2, 5), rnd(30, 50), rnd(10, 18), morph == F_VENOM ? 0xFF7A2AA8 : morph == F_EREBUS ? 0xFF1A0E26 : 0xFFE8E0D0); }
+        for (int i = 0; i < 40; i++) { float an = rnd(0, 6.28f); addFx(F_PUFF, px, py - 40, cos(an) * rnd(2, 7), sin(an) * rnd(2, 5), rnd(30, 50), rnd(10, 18), morph == F_VENOM ? 0xFF8A1A2A : morph == F_EREBUS ? 0xFF10141E : morph == F_DRAGON ? 0xFF6A2AA8 : 0xFFE8E0D0); }
         impactT = 14; impactC = c; zoom = 1.12f; shake = 12;
         showToast(morph == F_DRAGON ? "드래곤으로 변신했어요" : morph == F_EREBUS ? "에레보스로 변신했어요" : morph == F_VENOM ? "베놈 데몬으로 변신했어요" : "티렉스로 변신했어요", 20);
         java.util.Arrays.fill(cd[2], 0);
@@ -789,6 +841,15 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
     }
     private boolean morphFlies() { return morph == F_DRAGON || morph == F_EREBUS; }
     private void updMorph() {
+        if (grabT > 0) {
+            grabT--;
+            for (Enemy e : enemies) if (!e.dead && !isBoss(e.type) && e.type != SEA_T && Math.abs(e.x - (px + pface * 30)) < 46 && Math.abs(e.y - py) < 80) { e.x = px + pface * 30; e.vx = pvx; e.stun = Math.max(e.stun, 20); }
+            if (tick % 2 == 0) addFx(F_FIRE, px + rnd(-10, 10), py - rnd(10, 60), -pface * 2, rnd(-1, 0), 16, rnd(5, 9), 0);
+        }
+        if (ruinT > 0 && --ruinT == 0) {
+            Atk a = zone(px, py - 70, 170, 170, ruinDmg / 6f, 49, 60, 7, 18); a.col = 0xFF1A2A3A; a.p1 = 1.2f; a.follow = true; a.ox = 0; a.oy = -70; a.stun = 18; a.kby = -3;
+            timer(px, py - 60, 58, ruinDmg, 18, 1, 1.8f); spinT = 40;
+        }
         if (morph == 0) return;
         if (fruit != morph) { morph = 0; return; }
         if (morphAnim > 0) morphAnim--;
@@ -798,7 +859,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         if (diveT > 0) {
             diveT--;
             pvx = pface * 9; pvy = 14;
-            if (tick % 2 == 0) addFx(F_SPEED, px - pface * 40, py - rnd(20, 90), 0, 0, 10, 0, morph == F_EREBUS ? 0xFF8A3AFF : 0xFFFF9A3A);
+            if (tick % 2 == 0) addFx(F_SPEED, px - pface * 40, py - rnd(20, 90), 0, 0, 10, 0, morph == F_EREBUS ? 0xFF5AD8FF : 0xFFFF9A3A);
             if (py >= gyAt(px) - 2 || diveT == 0) {
                 diveT = 0; pvy = -9;
                 boomBig(px + pface * 40, gyAt(px) - 20, morph == F_EREBUS ? 18 : 1, diveDmg, 2);
@@ -1114,7 +1175,21 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
     // ================= 플레이어 =================
     /** 공중 점프 횟수: 레벨 비례 (Lv1 1회 → Lv2250 10회) */
     private int maxAirJumps() { return 1 + lv / 250; }
-    private boolean busy() { return atkT > 0 || castT > 0 || rapidT > 0 || spinT > 0 || skDashT > 0 || streamT > 0 || diveT > 0; }
+    private boolean busy() { return atkT > 0 || castT > 0 || rapidT > 0 || spinT > 0 || skDashT > 0 || (streamT > 0 && streamSid != 154 && streamSid != 354) || diveT > 0; }
+    private float mouthX() {
+        if (morph == F_DRAGON) return px + pface * 122;
+        if (morph == F_EREBUS) return px + pface * 82;
+        if (morph == F_VENOM) return px + pface * 26;
+        if (morph == F_TREX) return px + pface * 96;
+        return px + pface * 14;
+    }
+    private float mouthY() {
+        if (morph == F_DRAGON) return py - 84;
+        if (morph == F_EREBUS) return py - 128;
+        if (morph == F_VENOM) return py - 130;
+        if (morph == F_TREX) return py - 116;
+        return py - 62;
+    }
 
     private void upPlayer() {
         pT++;
@@ -1181,7 +1256,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             boolean fly = dashT > 0 || skDashT > 0;
             if (morphFlies() && diveT <= 0) {
                 fly = true;
-                pvy += ((-60 + sin(tick * 0.05f) * 6) - py) * 0.05f; pvy *= 0.86f;
+                pvy += (((morph == F_EREBUS ? -24 : -60) + sin(tick * 0.05f) * 6) - py) * 0.05f; pvy *= 0.86f;
             } else if (flyT > 0) {
                 flyT--; fly = true;
                 pvy += ((-78 + sin(tick * 0.07f) * 5) - py) * 0.05f; pvy *= 0.85f;
@@ -1263,10 +1338,21 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
                 else if (morph == F_VENOM) { a = hitbox(70, -60, 110, 90, md, 1); a.elem = 17; for (int i = 0; i < 8; i++) addFx(F_PUFF, px + pface * 80, py - 50, pface * rnd(1, 4), rnd(-3, 2), 26, rnd(6, 10), 0xFF9A3AC8); }
                 else {
                     boolean blk = morph == F_EREBUS;
-                    a = hitbox(80, -46, 120, 80, md, 1); a.elem = blk ? 18 : 1; biteT = 10;
-                    for (int i = 0; i < 3; i++) { Fx f = addSlash(px + pface * 90, py - 70 + i * 18, 0.2f, 46, blk ? 0xFFB070FF : 0xFFFF9A3A); f.face = pface; }
+                    float mx = mouthX() - px, my = mouthY() - py;
+                    a = hitbox(Math.abs(mx) - 10, my + 20, 130, 90, md, 1); a.elem = blk ? 18 : 1; biteT = 10;
+                    for (int i = 0; i < 3; i++) { Fx f = addSlash(mouthX() - pface * 6, mouthY() + 4 + i * 18, 0.2f, 50, blk ? 0xFF5AD8FF : 0xFFFF9A3A); f.face = pface; }
                 }
                 shake = Math.max(shake, 4);
+            } else if (slot == 2 && (fruit == F_DRAGON || fruit == F_EREBUS)) {
+                boolean er = fruit == F_EREBUS;
+                if (er && last) {          // 에레보스 막타: 적 위로 순간이동해서 내려찍기
+                    Enemy e = nearE(220);
+                    if (e != null) { px = e.x - pface * 8; py = Math.min(py, e.y - 70); pvy = 10; addFx(F_FLARE, px, py - 40, 0, 0, 10, 50, 0xFF5AD8FF); }
+                    a = hitbox(10, -10, 90, 110, fruitDmg() * 1.1f, 1); a.kby = 6;
+                } else a = hitbox(34, -36, 56, 44, fruitDmg() * 0.75f, 1);
+                a.elem = er ? 18 : 1;
+                for (int i = 0; i < 3; i++) { Fx f = addSlash(px + pface * 32, py - 48 + i * 10, comboStep % 2 == 0 ? 0.5f : -0.5f, 30, er ? 0xFF5AD8FF : 0xFFFF9A3A); f.face = pface; }
+                if (!er && last) { roarSmall(); }
             } else if (slot == 2) {
                 a = hitbox(30, -36, 44, 38, fruitDmg() * 0.7f, 1);
                 a.elem = F_ELEM[fruit]; elemPuff(px + pface * 34, py - 36, a.elem, 5);
@@ -1948,6 +2034,12 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
                 break;
             }
             case 5: boomBig(a.x, gy - 20, 6, a.dmg * 0.5f, 0.9f); break;
+            case 6: {
+                for (int q = 0; q < 5; q++) addFx(F_DRIP, a.x, Math.min(a.y, gy - 4), rnd(-2, 2), rnd(-3, -1), 60, rnd(2, 3), 0xFF9A3AC8);
+                Atk b = new Atk(); b.fromP = true; b.x = a.x; b.y = gy - 14; b.w = 40; b.h = 30; b.dmg = a.dmg; b.life = 1; b.elem = 17; b.face = a.face; b.src = a.src; atks.add(b);
+                addFx(F_PUFF, a.x, gy - 8, 0, -0.5f, 24, 10, 0xFF9A3AC8);
+                break;
+            }
         }
     }
     private void fireTimer(Atk a) {
@@ -3186,7 +3278,14 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             }
             case 50: {   // 운석 / 바위
                 float s = a.p1 <= 0 ? 1 : a.p1, r = 20 * s;
-                boolean dark = a.p2 == 1;
+                boolean dark = a.p2 == 1, ru = a.p2 == 2;
+                if (ru) {            // 에레보스 운석 파편: 검은 돌 + 청록 균열
+                    for (int i = 1; i <= 5; i++) glow(c, a.x - a.vx * i * 1.6f, a.y - a.vy * i * 1.6f, r * (1.5f - i * 0.2f), 0xFF5AD8FF, 180 - i * 30);
+                    glow(c, a.x, a.y, r * 2.2f, 0xFF5AD8FF, 170);
+                    rock(c, a.x, a.y, r, r * 0.9f, t * 0.08f, 0xFF161A24);
+                    astroke(1.6f); acol(0xFF9AF0FF, 255); c.drawLine(a.x - r * 0.5f, a.y - r * 0.2f, a.x + r * 0.1f, a.y + r * 0.3f, ap); c.drawLine(a.x + r * 0.1f, a.y + r * 0.3f, a.x + r * 0.5f, a.y - r * 0.1f, ap);
+                    break;
+                }
                 if (a.vy > 3) {      // 낙하 중: 뒤로 불꼬리
                     for (int i = 1; i <= 6; i++) glow(c, a.x - a.vx * i * 1.6f, a.y - a.vy * i * 1.6f, r * (1.6f - i * 0.18f), a.elem == 9 ? 0xFFB07AFF : 0xFFFF8A3A, 200 - i * 25);
                     glow(c, a.x, a.y, r * 2.4f, 0xFFFF9A4A, 200);
@@ -3342,10 +3441,39 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
                     stroke(1.5f); col(0xFFB8F07A, (int) (230 * (1 - ph) * k)); c.drawCircle(xx, gy - 6 - ph * 14, 2 + ph * 5, pt); }
                 break;
             }
-            case 67: {   // 브레스 원뿔 빛
-                float s = a.p1 <= 0 ? 1 : a.p1;
-                int cc = a.elem == 18 ? 0xFF8A3AFF : a.elem == 14 ? 0xFFDDF0FF : 0xFFFF7A1A;
-                for (int i = 0; i < 6; i++) glowE(c, a.x - a.face * a.w / 2 + a.face * i * a.w / 6, a.y, 26 * s + i * 8 * s, 14 * s + i * 6 * s, cc, 110);
+            case 67: {   // 브레스: 입에서 앞으로 넓어지는 불길
+                boolean snow = a.elem == 14;
+                float s2 = a.p1 <= 0 ? 1 : a.p1, f = a.face;
+                float mx = a.x - f * a.w / 2, my = a.y - (s2 > 1.2f ? 18 : 6), len = a.w;
+                float k = Math.min(1, a.age / 6f);
+                int[] cs = snow ? new int[]{0xFFB8E0FF, 0xFFE0F4FF, 0xFFFFFFFF} : new int[]{0xFFD8300E, 0xFFFF8A1A, 0xFFFFE07A};
+                glowE(c, mx + f * len * 0.55f, my, len * 0.6f, 40 * s2, snow ? 0xFFDDF0FF : 0xFFFF7A1A, 150);
+                for (int L = 0; L < 3; L++) {
+                    float wMul = 1 - L * 0.3f, lMul = 1 - L * 0.18f;
+                    path.reset(); path.moveTo(mx, my - 4 * wMul);
+                    int n = 10;
+                    for (int i = 1; i <= n; i++) { float u = i / (float) n, hw = (5 + u * 34 * s2) * wMul + sin(tick * 0.6f + i * 1.9f + L) * 5 * u * s2;
+                        path.lineTo(mx + f * u * len * lMul * k, my - hw); }
+                    path.quadTo(mx + f * (len * lMul * k + 18 * s2), my, mx + f * len * lMul * k, my + (5 + 34 * s2) * wMul * 0.8f);
+                    for (int i = n - 1; i >= 1; i--) { float u = i / (float) n, hw = (5 + u * 30 * s2) * wMul + sin(tick * 0.5f + i * 2.3f + L + 3) * 5 * u * s2;
+                        path.lineTo(mx + f * u * len * lMul * k, my + hw); }
+                    path.lineTo(mx, my + 4 * wMul); path.close();
+                    fill(); col(cs[L], L == 0 ? 210 : 235); c.drawPath(path, pt);
+                }
+                glow(c, mx + f * 6, my, 20 * s2, 0xFFFFFFFF, 230);
+                break;
+            }
+            case 78: {   // 루인 클로: 청록 발톱 자국 3줄
+                float s2 = a.p1 <= 0 ? 1 : a.p1;
+                c.save(); c.translate(a.x, a.y); c.rotate((float) Math.toDegrees(a.rot) * a.face); c.scale(a.face * s2, s2);
+                glowE(c, 0, 0, 34, 30, 0xFF5AD8FF, 200);
+                for (int i = -1; i <= 1; i++) {
+                    path.reset(); path.moveTo(-18, -16 + i * 11); path.quadTo(6, -10 + i * 11, 24, 4 + i * 11); path.quadTo(4, -4 + i * 11, -18, -12 + i * 11); path.close();
+                    fill(); col(0xFF2AA8E0, 230); c.drawPath(path, pt);
+                    afill(); acol(0xFFD8FBFF, 230); c.drawPath(path, ap);
+                }
+                c.restore();
+                if (a.age % 2 == 0) addFx(F_SPARK, a.x, a.y + rnd(-10, 10), -a.vx * 0.2f, rnd(-1, 1), 10, 0, 0xFF5AD8FF);
                 break;
             }
             case 69: {   // 퀵샌드
@@ -3389,9 +3517,10 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             }
             case 73: {   // 하늘에서 내려오는 빛기둥
                 float s = a.p1 <= 0 ? 1 : a.p1, k = Math.min(1, a.life / 14f), gy = gyAt(a.x), w = 22 * s * (0.6f + 0.4f * k);
-                for (int i = 0; i < 8; i++) glowE(c, a.x, gy - i * 50, w * 2.2f, 40, 0xFFFFE070, (int) (60 * k));
-                fill(); col(0xFFFFD040, (int) (170 * k)); c.drawRect(a.x - w, gy - 420, a.x + w, gy, pt);
-                col(0xFFFFF8D0, (int) (230 * k)); c.drawRect(a.x - w * 0.45f, gy - 420, a.x + w * 0.45f, gy, pt);
+                boolean ru = a.elem == 18; int pc = ru ? 0xFF2AA8E0 : 0xFFFFD040, pc2 = ru ? 0xFFD0F8FF : 0xFFFFF8D0;
+                for (int i = 0; i < 8; i++) glowE(c, a.x, gy - i * 50, w * 2.2f, 40, ru ? 0xFF5AD8FF : 0xFFFFE070, (int) (60 * k));
+                fill(); col(pc, (int) (170 * k)); c.drawRect(a.x - w, gy - 420, a.x + w, gy, pt);
+                col(pc2, (int) (230 * k)); c.drawRect(a.x - w * 0.45f, gy - 420, a.x + w * 0.45f, gy, pt);
                 afill(); acol(0xFFFFFFFF, (int) (120 * k)); c.drawRect(a.x - w * 0.2f, gy - 420, a.x + w * 0.2f, gy, ap);
                 for (int i = 0; i < 3; i++) { astroke(3); acol(0xFFFFFFFF, (int) (200 * k)); float r = (40 + i * 30 + (1 - k) * 60) * s; rf.left = a.x - r; rf.right = a.x + r; rf.top = gy - r * 0.15f; rf.bottom = gy + r * 0.15f; c.drawOval(rf, ap); }
                 break;
@@ -3522,8 +3651,11 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         float t = tick;
         c.save(); c.translate(x, y); c.scale(face, 1);
         if (morphAnim > 0) { float s = 1 - morphAnim / 30f * 0.5f; c.scale(s, s); }
-        if (kind == F_DRAGON || kind == F_EREBUS) {
-            drawEastDragon(c, kind == F_EREBUS, a, t);
+        if (kind == F_DRAGON) {
+            glowE(c, 0, -86, 200, 90, 0xFF8A3AE0, 60 + (int) (20 * sin(t * 0.1f)));
+            drawEastDragon(c, true, a, t);
+        } else if (kind == F_EREBUS) {
+            drawNidhogg(c, a, t);
         } else if (kind == F_TREX) {
             int body = 0xFF5A6A32, belly = 0xFFC8B880;
             float walk = Math.abs(pvx) > 0.4f ? pWalk : 0, bob = Math.abs(sin(walk)) * 3;
@@ -3563,9 +3695,9 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             fill(); col(0xFFFFE04A, a); c.drawCircle(hx + 14, hy - 12, 3.5f, pt); col(INK, a); c.drawCircle(hx + 15, hy - 12, 1.6f, pt);
             stroke(2.5f); col(INK, a); c.drawLine(hx + 6, hy - 18, hx + 22, hy - 16, pt);
         } else if (kind == F_VENOM) {
-            int body = 0xFF5A1A8A, hi = 0xFFB04AF0;
+            int body = 0xFF7A1020, hi = 0xFFD8304A;
             float br = sin(t * 0.08f) * 3;
-            glowE(c, 0, -70, 90, 90, hi, 110);
+            glowE(c, 0, -70, 90, 90, 0xFFC8203A, 110);
             // 다리
             stroke(16); col(body, a); c.drawLine(-12, -40, -18, -2, pt); c.drawLine(12, -40, 18, -2, pt);
             // 몸 (흘러내리는 독)
@@ -3579,7 +3711,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             path.close();
             fill(); col(body, a); c.drawPath(path, pt);
             col(hi, a); c.drawOval(new RectF(-22, -110 + br, 18, -70 + br), pt);
-            stroke(2.5f); col(0xFF2A0A40, a); c.drawPath(path, pt);
+            stroke(2.5f); col(0xFF2A0610, a); c.drawPath(path, pt);
             // 팔
             for (int s = -1; s <= 1; s += 2) {
                 float sw = sin(t * 0.1f + s) * 0.3f + (atkT > 0 && s > 0 ? -1.2f : 0);
@@ -3590,11 +3722,12 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             }
             // 머리 + 뿔
             fill(); col(body, a); c.drawCircle(6, -136 + br, 18, pt);
-            stroke(2.5f); col(0xFF2A0A40, a); c.drawCircle(6, -136 + br, 18, pt);
+            stroke(2.5f); col(0xFF2A0610, a); c.drawCircle(6, -136 + br, 18, pt);
             fill(); col(0xFFE8D8F8, a);
             for (int s = -1; s <= 1; s += 2) { path.reset(); path.moveTo(6 + s * 10, -148 + br); path.quadTo(6 + s * 24, -166 + br, 6 + s * 18, -178 + br); path.quadTo(6 + s * 14, -160 + br, 6 + s * 4, -150 + br); path.close(); c.drawPath(path, pt); }
-            glow(c, 14, -138 + br, 10, 0xFF8AFF6A, 255); fill(); col(0xFFD8FFB0, a); c.drawCircle(14, -138 + br, 3, pt);
-            if (tick % 5 == 0) addFx(F_DRIP, x + face * rnd(-30, 30), y - rnd(50, 110), 0, 0.5f, 80, rnd(3, 5), 0xFF9A3AC8);
+            glow(c, 14, -138 + br, 10, 0xFFFFE04A, 255); fill(); col(0xFFFFF0B0, a); c.drawCircle(14, -138 + br, 3, pt);
+            if (tick % 5 == 0) addFx(F_DRIP, x + face * rnd(-30, 30), y - rnd(50, 110), 0, 0.5f, 80, rnd(3, 5), 0xFFC8203A);
+            if (tick % 30 == 0 && morph == F_VENOM) zone(px, gyAt(px) - 8, 160, 26, fruitDmg() * 0.3f, 66, 120, 18, 17);
         }
         c.restore();
     }
@@ -3602,8 +3735,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
     // 동양 용 (용용: 청룡 / 에레보스: 흑룡) — 날개 없이 몸을 굽이치며 떠다닌다
     private final float[] dsx = new float[26], dsy = new float[26];
     private void drawEastDragon(Canvas c, boolean blk, int a, float t) {
-        int body = blk ? 0xFF16121C : 0xFF2E8FD0, body2 = blk ? 0xFF2A2234 : 0xFF6CC4F0, belly = blk ? 0xFF5A4A3A : 0xFFF2DC8A;
-        int mane = blk ? 0xFF0A080E : 0xFFF4F4F4, horn = blk ? 0xFFE8DCC0 : 0xFFF0E2B0, eye = blk ? 0xFFFF5A1A : 0xFFFFE04A;
+        int body = 0xFF16121C, body2 = 0xFF3A2E40, belly = 0xFFE0542A;
+        int mane = 0xFF0A080E, horn = 0xFFE8DCC0, eye = 0xFFFF7A1A;
         int n = dsx.length;
         float sp = diveT > 0 ? 0.25f : 0.09f;
         // 척추: 머리(0)에서 꼬리(n-1)로, 사인파로 굽이친다
@@ -3616,8 +3749,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         // 구름 (발밑)
         for (int i = 0; i < 4; i++) {
             float cx = dsx[6 + i * 5], cy = dsy[6 + i * 5] + 26;
-            fill(); col(blk ? 0xFF3A3040 : 0xFFFFFFFF, (int) (a * 0.75f)); c.drawCircle(cx, cy, 14, pt); c.drawCircle(cx + 14, cy + 2, 11, pt); c.drawCircle(cx - 13, cy + 3, 10, pt);
-            stroke(1.6f); col(blk ? 0xFF8A7A9A : 0xFF9AB8D8, a);
+            fill(); col(0xFFFFFFFF, (int) (a * 0.85f)); c.drawCircle(cx, cy, 14, pt); c.drawCircle(cx + 14, cy + 2, 11, pt); c.drawCircle(cx - 13, cy + 3, 10, pt);
+            stroke(1.6f); col(0xFFC8B890, a);
             rf.left = cx - 8; rf.top = cy - 8; rf.right = cx + 8; rf.bottom = cy + 8; c.drawArc(rf, 90, 270, false, pt);
         }
         if (blk) glowE(c, dsx[n / 2], dsy[n / 2], 190, 80, 0xFF7A2AE0, 70);
@@ -3718,6 +3851,110 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         float nx = -ty / l, ny = tx / l;            // 아래쪽 법선
         if (ny < 0) { nx = -nx; ny = -ny; }
         return new float[]{dsx[i] - side * nx * r, dsy[i] - side * ny * r};
+    }
+
+    // 에레보스 = 니드호그: 고어 마갈라 느낌의 검은 서양 용. 큰 날개막에 청록 균열이 빛나고 배·꼬리 아래는 주황.
+    private static final float[][] NID_VEIN = {
+            {-20, -20, -55, -40}, {-55, -40, -95, -35}, {-55, -40, -70, -80}, {-70, -80, -110, -95}, {-70, -80, -60, -115},
+            {-95, -35, -130, -60}, {-130, -60, -150, -40}, {-110, -95, -140, -110}, {-40, -10, -80, 0}, {-80, 0, -115, -12},
+            {-30, -60, -45, -100}, {-45, -100, -30, -130}, {-120, -130, -150, -150}, {-90, -120, -120, -130}, {-150, -95, -170, -120}};
+    private void drawNidhogg(Canvas c, int a, float t) {
+        c.scale(0.85f, 0.85f);
+        int black = 0xFF10131C, dark = 0xFF1C2230, orange = 0xFFC8843A, cyan = 0xFF5AD8FF;
+        float bob = sin(t * 0.07f) * 4, flap = sin(t * (diveT > 0 ? 0.5f : 0.13f));
+        float sy = -128 + bob;                       // 어깨
+        // 먼쪽 날개
+        nidWing(c, -4, sy, flap * 0.85f - 0.1f, a, true);
+        // 꼬리 (아래로 늘어짐, 아랫면 주황)
+        path.reset(); path.moveTo(-6, sy + 70);
+        path.cubicTo(-10, sy + 130, -50 + sin(t * 0.08f) * 10, sy + 160, -96 + sin(t * 0.08f + 1) * 16, sy + 176);
+        stroke(18); col(black, a); c.drawPath(path, pt);
+        path.reset(); path.moveTo(-2, sy + 74);
+        path.cubicTo(-2, sy + 130, -44 + sin(t * 0.08f) * 10, sy + 164, -94 + sin(t * 0.08f + 1) * 16, sy + 182);
+        stroke(6); col(orange, a); c.drawPath(path, pt);
+        fill(); col(black, a);
+        for (int i = 0; i < 5; i++) { float u = 0.2f + i * 0.15f, tx = lerp(-6, -96, u * u), ty = sy + 80 + u * 92;
+            path.reset(); path.moveTo(tx - 6, ty - 4); path.lineTo(tx - 14, ty - 16); path.lineTo(tx + 2, ty - 6); path.close(); c.drawPath(path, pt); }
+        // 뒷다리 (늘어뜨림)
+        for (int sd = 0; sd < 2; sd++) {
+            int lc = sd == 0 ? dark : black; float off = sd == 0 ? -8 : 6, sw = sin(t * 0.09f + sd) * 4;
+            stroke(sd == 0 ? 11 : 13); col(lc, a);
+            c.drawLine(off, sy + 64, off + 14, sy + 92 + sw, pt); c.drawLine(off + 14, sy + 92 + sw, off + 4, sy + 120 + sw, pt);
+            stroke(3); col(lc, a); for (int k = -1; k <= 1; k++) c.drawLine(off + 4, sy + 120 + sw, off + 10 + k * 6, sy + 132 + sw, pt);
+        }
+        // 몸통 (약간 서 있는 자세)
+        path.reset(); path.moveTo(-14, sy + 72); path.quadTo(-26, sy + 30, -4, sy - 4); path.quadTo(18, sy - 14, 30, sy + 6); path.quadTo(34, sy + 46, 14, sy + 76); path.close();
+        fill(); col(black, a); c.drawPath(path, pt);
+        // 배 비늘 (주황 판)
+        path.reset(); path.moveTo(16, sy + 2); path.quadTo(32, sy + 40, 12, sy + 74); path.lineTo(2, sy + 72); path.quadTo(18, sy + 40, 6, sy + 4); path.close();
+        fill(); col(orange, a); c.drawPath(path, pt);
+        stroke(1.4f); col(0xFF7A4A1A, a); for (int i = 1; i < 7; i++) { float u = i / 7f; float yy = sy + 4 + u * 68, xx = 10 + sin(u * 3.14f) * 14; c.drawLine(xx - 6, yy, xx + 6, yy + 1, pt); }
+        stroke(2.2f); col(INK, a); path.reset(); path.moveTo(-14, sy + 72); path.quadTo(-26, sy + 30, -4, sy - 4); path.quadTo(18, sy - 14, 30, sy + 6); path.quadTo(34, sy + 46, 14, sy + 76); c.drawPath(path, pt);
+        // 팔 (발톱)
+        float aw = biteT > 0 ? -0.6f : sin(t * 0.1f) * 0.15f;
+        stroke(8); col(dark, a);
+        float ex = 34, ey = sy + 30, hx2 = ex + 12 + aw * 10, hy2 = ey + 22 + aw * 20;
+        c.drawLine(22, sy + 14, ex, ey, pt); c.drawLine(ex, ey, hx2, hy2, pt);
+        stroke(2.5f); col(0xFFD8D0C0, a); for (int k = -1; k <= 1; k++) c.drawLine(hx2, hy2, hx2 + 8, hy2 + 6 + k * 5, pt);
+        // 목 + 갈기 가시
+        float nx = 44, ny = sy - 22 + sin(t * 0.06f) * 2;
+        path.reset(); path.moveTo(4, sy); path.quadTo(22, sy - 30, nx, ny);
+        stroke(18); col(black, a); c.drawPath(path, pt);
+        stroke(7); col(orange, a); path.reset(); path.moveTo(16, sy + 6); path.quadTo(32, sy - 14, nx + 6, ny + 8); c.drawPath(path, pt);
+        fill(); col(black, a);
+        for (int i = 0; i < 6; i++) { float u = i / 5f, bx = lerp(-2, nx - 6, u), by = lerp(sy - 4, ny - 8, u) - 6;
+            path.reset(); path.moveTo(bx - 6, by + 4); path.lineTo(bx - 16 - i, by - 14 - i * 1.5f); path.lineTo(bx + 4, by); path.close(); c.drawPath(path, pt); }
+        // 머리
+        boolean open = streamT > 0 || biteT > 0;
+        float jaw = open ? 0.45f : 0.06f;
+        c.save(); c.translate(nx, ny);
+        // 뒤통수 갈기 (뾰족뾰족)
+        fill(); col(black, a);
+        for (int i = 0; i < 7; i++) { float an = -2.6f + i * 0.28f; path.reset(); path.moveTo(-4, -8); path.lineTo(-4 + cos(an) * (24 + (i % 2) * 10), -8 + sin(an) * (24 + (i % 2) * 10)); path.lineTo(4, -4); path.close(); c.drawPath(path, pt); }
+        // 위턱
+        path.reset(); path.moveTo(-8, -14); path.lineTo(18, -16); path.lineTo(44, -6); path.lineTo(48, 0); path.lineTo(8, 2); path.lineTo(-10, 0); path.close();
+        fill(); col(black, a); c.drawPath(path, pt); stroke(2); col(INK, a); c.drawPath(path, pt);
+        // 뿔 2개 (앞으로 길게)
+        fill(); col(dark, a);
+        path.reset(); path.moveTo(6, -14); path.quadTo(30, -34, 58, -30); path.quadTo(32, -26, 12, -10); path.close(); c.drawPath(path, pt);
+        path.reset(); path.moveTo(0, -12); path.quadTo(20, -40, 46, -44); path.quadTo(22, -34, 6, -8); path.close(); c.drawPath(path, pt);
+        // 아래턱
+        c.save(); c.rotate((float) Math.toDegrees(jaw), -6, 0);
+        path.reset(); path.moveTo(-6, 0); path.lineTo(40, 2); path.lineTo(34, 9); path.lineTo(-4, 8); path.close();
+        fill(); col(dark, a); c.drawPath(path, pt); stroke(1.8f); col(INK, a); c.drawPath(path, pt);
+        fill(); col(0xFFE8E8F0, a); for (int i = 0; i < 5; i++) { path.reset(); path.moveTo(6 + i * 7, 2); path.lineTo(9 + i * 7, -4); path.lineTo(12 + i * 7, 2); path.close(); c.drawPath(path, pt); }
+        c.restore();
+        fill(); col(0xFFE8E8F0, a); for (int i = 0; i < 5; i++) { path.reset(); path.moveTo(6 + i * 7, 0); path.lineTo(9 + i * 7, 6); path.lineTo(12 + i * 7, 0); path.close(); c.drawPath(path, pt); }
+        if (open) { glow(c, 46, 2, 26, cyan, 240); glow(c, 46, 2, 10, 0xFFFFFFFF, 255); }
+        // 눈 (청록 발광)
+        glow(c, 22, -9, 11, cyan, 255); fill(); col(0xFFD8FBFF, a); c.drawOval(new RectF(17, -11, 27, -7), pt);
+        c.restore();
+        // 가까운 날개
+        nidWing(c, 4, sy - 4, flap, a, false);
+    }
+    /** 니드호그 날개: 팔뼈 + 손가락뼈 4개 사이 막, 막 위로 청록 균열이 빛난다 */
+    private void nidWing(Canvas c, float x, float y, float flap, int a, boolean far) {
+        c.save(); c.translate(x, y); c.rotate(-20 + flap * 24);
+        if (far) c.scale(0.85f, 0.85f);
+        float wx = -60, wy = -96;                   // 손목
+        float[][] tip = {{-190, -150}, {-205, -80}, {-185, -20}, {-130, 20}};
+        path.reset(); path.moveTo(0, 0); path.lineTo(-30, -70); path.lineTo(wx, wy);
+        path.lineTo(tip[0][0], tip[0][1]);
+        for (int i = 1; i < 4; i++) { float mx = (tip[i - 1][0] + tip[i][0]) / 2 + 22, my = (tip[i - 1][1] + tip[i][1]) / 2 + 6; path.quadTo(mx, my, tip[i][0], tip[i][1]); }
+        path.quadTo(-70, 30, -20, 60); path.close();
+        fill(); col(far ? 0xFF0A0C12 : 0xFF141824, a); c.drawPath(path, pt);
+        // 균열 빛
+        astroke(far ? 1.2f : 2); acol(0xFF5AD8FF, far ? 120 : 230);
+        for (float[] v : NID_VEIN) c.drawLine(v[0], v[1], v[2], v[3], ap);
+        if (!far) { astroke(0.8f); acol(0xFFFFFFFF, 220); for (int i = 0; i < NID_VEIN.length; i += 2) c.drawLine(NID_VEIN[i][0], NID_VEIN[i][1], NID_VEIN[i][2], NID_VEIN[i][3], ap);
+            glowE(c, -90, -50, 70, 50, 0xFF5AD8FF, 70); }
+        // 뼈대
+        stroke(far ? 4 : 6); col(far ? 0xFF0A0C12 : 0xFF1C2230, a);
+        c.drawLine(0, 0, -30, -70, pt); c.drawLine(-30, -70, wx, wy, pt);
+        stroke(far ? 2.5f : 3.5f); for (float[] tp : tip) c.drawLine(wx, wy, tp[0], tp[1], pt);
+        fill(); col(0xFF1C2230, a); path.reset(); path.moveTo(wx - 4, wy); path.lineTo(wx - 2, wy - 20); path.lineTo(wx + 6, wy - 2); path.close(); c.drawPath(path, pt);   // 엄지 발톱
+        stroke(2); col(INK, a); c.drawPath(path, pt);
+        c.restore();
     }
     private void drawWing(Canvas c, float x, float y, float flap, int color, int a, float s) {
         float tipY = y - 70 * s - flap * 50 * s, tipX = x - 40 * s;
