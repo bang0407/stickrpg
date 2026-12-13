@@ -179,8 +179,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
 
     // ================= 플레이어 =================
     private float px, py, pvx, pvy, php, en, pWalk;
-    private int pface = 1, pT, pHurt, pInv, dashT, dashCd, slot, atkT, atkMax, comboStep, comboWin, atkDelay;
-    private boolean pOnG = true, airJumped, atkHit, busoOn, obsOn, onBoat;
+    private int airJumps, pface = 1, pT, pHurt, pInv, dashT, dashCd, slot, atkT, atkMax, comboStep, comboWin, atkDelay;
+    private boolean pOnG = true, atkHit, busoOn, obsOn, onBoat;
     private int castT, castMax, castTpl, castElem, castFire, rapidT, spinT, skDashT, skDashElem, waterTick, obsLeft = 8, obsRegen;
     private float castDmg, skDashSpd, skDashDmg, rapidDmg, zoom = 1;
     private int rapidElem, flyT, flyElem, buffT, auraT, auraC, impactT, impactC, flashT;
@@ -570,6 +570,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
     }
 
     // ================= 플레이어 =================
+    /** 공중 점프 횟수: 레벨 비례 (Lv1 1회 → Lv2250 10회) */
+    private int maxAirJumps() { return 1 + lv / 250; }
     private boolean busy() { return atkT > 0 || castT > 0 || rapidT > 0 || spinT > 0 || skDashT > 0; }
 
     private void upPlayer() {
@@ -614,15 +616,15 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             if (onBoat) { onBoat = false; pvy = -10.5f; puffs(px, py, 3); }
             else if (flyT > 0) { flyT = 0; }
             else if (pOnG || (water && fruit == 0)) { pvy = -10.5f; pOnG = false; puffs(px, py, 4); }
-            else if (!airJumped) { airJumped = true; pvy = -9f; addFx(F_RING, px, py, 0, 0, 14, 10, 0xFFFFFFFF); }
+            else if (airJumps < maxAirJumps()) { airJumps++; pvy = -9f; addFx(F_RING, px, py, 0, 0, 14, 10, 0xFFFFFFFF); puffs(px, py, 2); }
         }
-        if (edge[B_DASH] && dashCd <= 0 && pHurt <= 0 && !busy() && !onBoat) { dashT = hasSoru ? 10 : 9; dashCd = hasSoru ? 30 : 45; pInv = Math.max(pInv, dashT); }
+        if (edge[B_DASH] && dashT <= 0 && pHurt <= 0 && !busy() && !onBoat) { dashT = hasSoru ? 10 : 9; pInv = Math.max(pInv, dashT); }
         if (edge[B_BUSO] && hasBuso) { busoOn = !busoOn; if (busoOn) { addFx(F_RING, px, py - 36, 0, 0, 16, 40, 0xFF7A3AA8); showToast("무장색 패기!", 18); } }
         if (edge[B_OBS] && hasObs) { obsOn = !obsOn; showToast(obsOn ? "견문색 패기 ON (회피 " + obsLeft + ")" : "견문색 패기 OFF", 16); }
 
         if (onBoat) {
             px = clamp(px + pvx, 15, WORLD - 15);
-            py = DECK + sin(tick * 0.08f) * 1.2f; pvy = 0; pOnG = true; airJumped = false;
+            py = DECK + sin(tick * 0.08f) * 1.2f; pvy = 0; pOnG = true; airJumps = 0;
             if (!inSea(px)) {
                 onBoat = false; py = 0;
                 int s = seaAt(px - pface * 40);
@@ -643,8 +645,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             py += pvy;
             float g = inSea(px) ? 20 : 0;
             if (boatX >= 0 && inSea(px) && Math.abs(px - boatX) < 34 && pvy >= 0 && prevPy <= DECK + 2 && py >= DECK - 2) {
-                onBoat = true; py = DECK; pvy = 0; pOnG = true; airJumped = false;
-            } else if (py >= g) { py = g; pvy = 0; pOnG = true; airJumped = false; } else pOnG = false;
+                onBoat = true; py = DECK; pvy = 0; pOnG = true; airJumps = 0;
+            } else if (py >= g) { py = g; pvy = 0; pOnG = true; airJumps = 0; } else pOnG = false;
             if (py < -330) { py = -330; pvy = Math.max(pvy, 0); }
         }
         if (pOnG && Math.abs(pvx) > 0.5f && !onBoat) pWalk += Math.abs(pvx) * 0.085f;
@@ -2395,7 +2397,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         int acc = elem > 0 ? ECOL[elem] : slot == 1 ? SLASH_COL[sword] : PGOLD;
         drawBtn(c, B_ATK, slot == 1 ? "검" : slot == 2 ? "열매" : "격투", "", 0, false, acc);
         drawBtn(c, B_JUMP, onBoat ? "하선" : flyT > 0 ? "착지" : "점프", "", 0, false, 0xFFFFFFFF);
-        if (!onBoat) drawBtn(c, B_DASH, hasSoru ? "소루" : "대시", "", dashCd / (hasSoru ? 30f : 45f), false, hasSoru ? 0xFF9FE6FF : 0xFFFFFFFF);
+        if (!onBoat) drawBtn(c, B_DASH, hasSoru ? "소루" : "대시", "", 0, false, hasSoru ? 0xFF9FE6FF : 0xFFFFFFFF);
         int st = slotStat();
         for (int k = 0; k < NS; k++) {
             if (!hasSkill(k)) continue;
