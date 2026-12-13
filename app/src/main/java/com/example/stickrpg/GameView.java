@@ -49,26 +49,46 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
     private static final float G = 0.5f, DECK = 4;
     private static final int INK = 0xFF1B1B1B, PAPER = 0xFFF3E6C8, WOOD = 0xFFC08A4E, BROWN = 0xFF5E3F22,
             HPG = 0xFF58C35A, ENB = 0xFF4AA3FF, EXPY = 0xFFF2C230, DMG = 0xFFE8432E;
-    private static final int MAX_LV = 2250;
+    private static final int MAX_LV = 5450;
 
     // ================= 섬 (킹레거시 First Sea) =================
-    private static final int NI = 13;
-    private static final String[] ISL = {"시작의 섬", "해적섬", "해군섬", "상어섬", "요리선", "설원섬", "모래왕국", "하늘섬", "거품섬", "사법섬", "좀비섬", "전쟁섬", "어인섬"};
-    private static final int[] ISL_LV = {1, 50, 100, 180, 250, 400, 525, 800, 1000, 1250, 1500, 1700, 2000};
-    private static final int[] ISL_LV2 = {50, 100, 180, 250, 400, 500, 800, 1000, 1250, 1500, 1700, 2000, 2250};
-    private static final float ISL_W = 900, ISL_STEP = 1600, WORLD = ISL_STEP * (NI - 1) + ISL_W;
+    // 1세계 0~12, 2세계 13~20, 3세계 21~27 (킹 레거시 First/Second/Third Sea)
+    private static final int NI = 28;
+    private static final String[] ISL = {"시작의 섬", "해적섬", "해군섬", "상어섬", "요리선", "설원섬", "모래왕국", "하늘섬", "거품섬", "사법섬", "좀비섬", "전쟁섬", "어인섬",
+            "재팬 섬", "해골섬", "데드 툰드라", "로프 섬", "쉬레드 섬", "해적 해골섬", "해군 본부", "피오레",
+            "언얼슬리", "섈로우", "드라켄홀드 요새", "잊힌 콜로세움", "구금의 땅", "크라운폴 섬", "원시의 섬"};
+    private static final int[] ISL_LV = {1, 50, 100, 180, 250, 400, 525, 800, 1000, 1250, 1500, 1700, 2000,
+            2250, 3025, 3100, 3200, 3300, 3400, 3500, 3600, 4000, 4300, 4400, 4550, 4800, 4900, 5000};
+    private static final int[] ISL_LV2 = {50, 100, 180, 250, 400, 500, 800, 1000, 1250, 1500, 1700, 2000, 2250,
+            3025, 3100, 3200, 3300, 3400, 3500, 3600, 4000, 4300, 4400, 4550, 4800, 4900, 5000, 5450};
+    private static final int[] SEA_FIRST = {0, 13, 21}, SEA_LAST = {12, 20, 27}, SEA_REQ = {1, 2250, 4000};
+    private static final String[] SEA_NAME = {"1세계", "2세계", "3세계"};
+    private static int seaOf(int isl) { return isl >= 21 ? 2 : isl >= 13 ? 1 : 0; }
+    // 섬은 2배 넓게, 바다는 배 없이는 못 건널 만큼 넓게
+    private static final float ISL_W = 1800, ISL_STEP = 5000, WORLD = ISL_STEP * (NI - 1) + ISL_W;
     private static final int[][] SKY = {{0xFF6EC1EE, 0xFFE3F5FF}, {0xFF68B6E6, 0xFFF1E9D6}, {0xFF5F9FD6, 0xFFDCEBF7}, {0xFF4AA0C8, 0xFFCDEBF0},
             {0xFFF0A868, 0xFFFFE6C8}, {0xFFA9C6DA, 0xFFF0F6FA}, {0xFFE9AE5A, 0xFFFCE8C0}, {0xFF8FD0FF, 0xFFFFFFFF},
-            {0xFF8AC8E8, 0xFFE6F6FF}, {0xFF7A8AA8, 0xFFDCE0EA}, {0xFF2E2A3E, 0xFF6A6A7A}, {0xFF6A4A4A, 0xFFD8A87A}, {0xFF1E6A9A, 0xFF8AD0E0}};
+            {0xFF8AC8E8, 0xFFE6F6FF}, {0xFF7A8AA8, 0xFFDCE0EA}, {0xFF2E2A3E, 0xFF6A6A7A}, {0xFF6A4A4A, 0xFFD8A87A}, {0xFF1E6A9A, 0xFF8AD0E0},
+            {0xFFF2B8C8, 0xFFFFF0F0}, {0xFF3A3A4A, 0xFF8A8A9A}, {0xFFD8A060, 0xFFF8E0B0}, {0xFFF0C890, 0xFFFFF4E0}, {0xFF8AB0D8, 0xFFFFC8A0},
+            {0xFF4A3A5A, 0xFFB89AA8}, {0xFF6A9AD0, 0xFFE8F0FA}, {0xFFE8A8D8, 0xFFFFF0FA},
+            {0xFF1A2A4A, 0xFF5A7A9A}, {0xFF5AC8E8, 0xFFE0FAFF}, {0xFF4A4A5A, 0xFFC09080}, {0xFFE0A060, 0xFFFFE0B0}, {0xFF5A5A6A, 0xFFB0B0C0},
+            {0xFF3A6A9A, 0xFFF0D8A0}, {0xFF6AA87A, 0xFFE8F0C8}};
     private static final int[] GRASS = {0xFF7CC86A, 0xFF8FB86B, 0xFF7CB86A, 0xFFE6D69A, 0xFF9A6A3A, 0xFFF4F8FB, 0xFFE6CB86, 0xFFFFFFFF,
-            0xFF6AB88A, 0xFF9AA0AA, 0xFF4A5A3A, 0xFF8A7A5A, 0xFFE6C8D8};
+            0xFF6AB88A, 0xFF9AA0AA, 0xFF4A5A3A, 0xFF8A7A5A, 0xFFE6C8D8,
+            0xFFE89AB0, 0xFF6A6A6A, 0xFFE0C080, 0xFFF0D8A8, 0xFFF4F8FB, 0xFF5A4A3A, 0xFF8A9AAA, 0xFFE8A8D8,
+            0xFF2A4A5A, 0xFFF0E0A0, 0xFF5A4A4A, 0xFFD8B070, 0xFF7A7A7A, 0xFFE8D8A0, 0xFF5A9A3A};
     private static final int[] DIRT = {0xFFC9965A, 0xFFB8925A, 0xFFB7A48A, 0xFFD8C08A, 0xFF7A5230, 0xFFAFB8C2, 0xFFD8B26E, 0xFFD6E8F7,
-            0xFF7A9A8A, 0xFF6A6E78, 0xFF3A3A30, 0xFF6A5A4A, 0xFFB89AB0};
+            0xFF7A9A8A, 0xFF6A6E78, 0xFF3A3A30, 0xFF6A5A4A, 0xFFB89AB0,
+            0xFF9A6A4A, 0xFF4A4A50, 0xFFC8A060, 0xFFC89A60, 0xFF9A8070, 0xFF4A3A30, 0xFF7A8090, 0xFFB08AA0,
+            0xFF1A3040, 0xFFD8C890, 0xFF3A3434, 0xFFB08850, 0xFF5A5A60, 0xFFB8A070, 0xFF6A5030};
     private static float islX0(int i) { return i * ISL_STEP; }
     private static float islX1(int i) { return i * ISL_STEP + ISL_W; }
     private static int islAt(float x) { int i = (int) (x / ISL_STEP); return i >= 0 && i < NI && x <= islX1(i) ? i : -1; }
     private static boolean inSea(float x) { return islAt(x) < 0; }
     private static int seaAt(float x) { return inSea(x) ? (int) (x / ISL_STEP) : -1; }
+    private int curSea() { return seaOf(Math.max(0, lastIsland)); }
+    private float seaLo() { int f = SEA_FIRST[curSea()]; return f == 0 ? 15 : islX0(f) + 15; }
+    private float seaHi() { return islX1(SEA_LAST[curSea()]) - 15; }
 
     // ================= 원소 =================
     // 0 없음 1 불꽃 2 얼음 3 번개 4 모래 5 어둠 6 빛 7 마그마 8 폭탄 9 중력 10 연기 11 물 12 회전 13 가스 14 눈 15 지진 16 레이저 17 독 18 루인(에레보스)
@@ -235,31 +255,55 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
     private static final String[] EN = {"해군 신병", "광대 검사", "해군 장교", "어인 격투가", "견습 요리사", "설원 병사", "사막 도적", "하늘 병사", "정예 병사", "사법 경비", "좀비", "신세계 해적", "어인 병사",
             "연기 대령", "타시", "광대 선장", "대령", "야만인", "가라테 어인", "상어인간", "흑각 요리사", "도리", "눈의 왕", "꼬마 순록",
             "양초인간", "폭탄인간", "모래왕", "공인간", "천둥신", "대장", "파스타", "늑대", "기린", "사자", "그림자 주인", "진 가라테 어인", "지진 여인",
-            "격투 어인", "검 어인", "노련한 어인", "해왕류"};
-    private static final int NE = 41, SEA_T = 40;
+            "격투 어인", "검 어인", "노련한 어인", "해왕류",
+            "사무라이", "해골 병사", "미라", "쿠키 병사", "혹한 병사", "해적 검사", "본부 해병", "꽃 기사",
+            "심해 도망자", "얕은 바다 해적", "용성 기사", "검투사", "죄수", "게 병사", "원시 탐험가",
+            "키츠네 사무라이", "킹 사무라이", "정예 해골", "본 드래곤", "아누비스", "파라오", "비스킷맨", "도우 마스터",
+            "얼음 왕", "크림슨 데몬", "최강 검사", "다크 비어드", "폰데레", "헤프티", "로메오", "류",
+            "딥 원", "세이버 로드", "사이보그 고릴라", "대양의 검투사", "템페스트 타이드브레이커", "심연의 검사", "중력의 죄수",
+            "베이조르", "카오스 크랩", "알로사우루스", "스피노사우루스"};
+    private static final int NE = 81, SEA_T = 40;
+    private static int mobOf(int isl) { return isl < 13 ? isl : 41 + isl - 13; }
     private static final int[] ELV = {5, 60, 110, 190, 270, 420, 550, 820, 1020, 1270, 1520, 1720, 2020,
-            25, 40, 90, 140, 170, 210, 240, 300, 350, 450, 480, 600, 700, 780, 880, 980, 1100, 1200, 1300, 1400, 1480, 1650, 1850, 1980, 2100, 2180, 2240, 0};
-    private static final int[] EISL = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 0, 0, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 6, 7, 7, 8, 8, 9, 9, 9, 10, 11, 11, 12, 12, 12, -1};
+            25, 40, 90, 140, 170, 210, 240, 300, 350, 450, 480, 600, 700, 780, 880, 980, 1100, 1200, 1300, 1400, 1480, 1650, 1850, 1980, 2100, 2180, 2240, 0,
+            2300, 3040, 3120, 3220, 3320, 3420, 3520, 3650, 4050, 4320, 4420, 4600, 4820, 4920, 5050,
+            2500, 2950, 3060, 3095, 3140, 3190, 3240, 3290, 3340, 3390, 3440, 3495, 3540, 3590, 3800, 3980,
+            4150, 4280, 4380, 4500, 4650, 4780, 4880, 4940, 4990, 5200, 5430};
+    private static final int[] EISL = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 0, 0, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 6, 7, 7, 8, 8, 9, 9, 9, 10, 11, 11, 12, 12, 12, -1,
+            13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
+            13, 13, 14, 14, 15, 15, 16, 16, 17, 17, 18, 18, 19, 19, 20, 20, 21, 21, 22, 23, 24, 24, 25, 26, 26, 27, 27};
     // 행동: 0 근접, 1 총, 2 강타보스, 3 복합보스, 4 해왕류, 5 마법
     private static final int[] EBEH = {0, 0, 0, 0, 0, 1, 0, 5, 1, 0, 0, 0, 0,
-            3, 3, 3, 3, 2, 2, 3, 3, 2, 3, 2, 3, 3, 3, 2, 3, 3, 2, 3, 2, 3, 3, 2, 2, 2, 3, 3, 4};
+            3, 3, 3, 3, 2, 2, 3, 3, 2, 3, 2, 3, 3, 3, 2, 3, 3, 2, 3, 2, 3, 3, 2, 2, 2, 3, 3, 4,
+            0, 0, 0, 0, 1, 0, 1, 5, 0, 1, 0, 0, 0, 0, 1,
+            3, 2, 2, 3, 3, 3, 2, 3, 3, 3, 2, 3, 3, 2, 3, 3, 3, 2, 2, 2, 3, 2, 3, 3, 2, 2, 2};
     // 모자: 0 없음 1 스카프 2 빨간두건 3 검은두건 4 해군모 5 투구 6 대령모+코트 7 상인모 8 밀짚모 9 터번 10 털모자 11 후광 12 잎관 13 삼각모
     //       14 광대 15 지느러미 16 요리사모 17 정장모 18 왕관 19 뿔 20 늑대귀
     private static final int[] EHAT = {4, 14, 4, 15, 16, 10, 9, 11, 4, 17, 0, 13, 15,
-            6, 0, 14, 6, 5, 15, 15, 16, 5, 18, 19, 0, 0, 9, 11, 11, 4, 16, 20, 17, 20, 13, 15, 18, 15, 15, 15, 0};
+            6, 0, 14, 6, 5, 15, 15, 16, 5, 18, 19, 0, 0, 9, 11, 11, 4, 16, 20, 17, 20, 13, 15, 18, 15, 15, 15, 0,
+            5, 0, 9, 16, 10, 2, 4, 12, 15, 3, 5, 5, 0, 15, 7,
+            20, 18, 5, 19, 20, 18, 16, 16, 18, 19, 13, 13, 6, 6, 17, 19, 15, 17, 0, 5, 15, 3, 0, 18, 15, 19, 19};
     // 무기: 0 없음 1 도 2 단검 3 총 4 도끼 5 대검 6 창
     private static final int[] EWEP = {0, 1, 1, 0, 2, 3, 1, 0, 3, 1, 0, 1, 6,
-            0, 1, 2, 5, 4, 0, 1, 0, 6, 5, 0, 0, 0, 0, 0, 0, 5, 6, 0, 0, 1, 1, 0, 0, 0, 1, 6, 0};
+            0, 1, 2, 5, 4, 0, 1, 0, 6, 5, 0, 0, 0, 0, 0, 0, 5, 6, 0, 0, 1, 1, 0, 0, 0, 1, 6, 0,
+            1, 2, 0, 0, 3, 1, 3, 6, 2, 3, 5, 6, 0, 0, 6,
+            1, 5, 1, 0, 6, 0, 0, 4, 5, 1, 5, 1, 0, 4, 1, 0, 6, 5, 0, 6, 6, 5, 0, 1, 0, 0, 0};
     private static final int[] ECOLR = {0xFF22324A, 0xFF5A2A2A, 0xFF22324A, 0xFF2A4A7A, 0xFF4A3B30, 0xFF2A3A4A, 0xFF5A3A1A, 0xFF3A4A6A, 0xFF1E2A3A, 0xFF1A1A1A, 0xFF3A5A2A, 0xFF1A1A1A, 0xFF1E4A6A,
             0xFF2A2A2A, INK, 0xFF6A1A1A, INK, 0xFF4A2E1A, 0xFF1E3A6A, 0xFF1E4A6A, 0xFF2A1A1A, 0xFF4A3A1A, 0xFF2A3A5A, 0xFF6A4A2A,
             0xFF4A4A2A, 0xFF3A2A2A, 0xFF6A4A1A, 0xFF3A3A6A, 0xFF3A3A6A, 0xFF1E2A3A, 0xFF4A2A2A, 0xFF3A3A3A, 0xFF5A4A2A, 0xFF5A3A1A, 0xFF1A0A1A, 0xFF1E3A6A, 0xFF4A2A3A,
-            0xFF1E3A6A, 0xFF1E4A6A, 0xFF143A5A, 0xFF1E4A4A};
+            0xFF1E3A6A, 0xFF1E4A6A, 0xFF143A5A, 0xFF1E4A4A,
+            0xFF3A1A2A, 0xFFD8D0C0, 0xFF8A7A5A, 0xFF8A5A2A, 0xFF4A6A8A, 0xFF3A1A1A, 0xFF22324A, 0xFF6A3A6A,
+            0xFF143A5A, 0xFF2A5A7A, 0xFF4A1A1A, 0xFF6A4A2A, 0xFF5A5A5A, 0xFFA03A2A, 0xFF4A6A2A,
+            0xFFC86A2A, 0xFF5A1A1A, 0xFFE0D8C8, 0xFF3A3A3A, 0xFF1A1A1A, 0xFFB08A2A, 0xFFB07A3A, 0xFF8A5A3A,
+            0xFF4A8AC8, 0xFF8A1A2A, 0xFF2A2A2A, 0xFF1A1A2A, 0xFF22324A, 0xFF4A3A2A, 0xFF6A2A5A, 0xFF1A3A4A,
+            0xFF0E2A3A, 0xFF3A3A5A, 0xFF5A5A6A, 0xFF1E4A6A, 0xFF2A5A8A, 0xFF1A1A3A, 0xFF4A2A6A,
+            0xFF6A2A2A, 0xFFB03A2A, 0xFF5A6A2A, 0xFF3A5A3A};
     private static final int[] SWORD_DROP = new int[NE];
     static {
         for (int i = 0; i < NE; i++) SWORD_DROP[i] = -1;
         SWORD_DROP[14] = 1; SWORD_DROP[17] = 2; SWORD_DROP[19] = 3; SWORD_DROP[21] = 4; SWORD_DROP[33] = 7;
     }
-    private static boolean isBoss(int t) { return t >= 13 && t < SEA_T; }
+    private static boolean isBoss(int t) { return (t >= 13 && t < SEA_T) || t >= 56; }
 
     private static class Enemy {
         int type, lv, face = -1, hp, max, atk, wind, windMax, cool, stun, freeze, burn, burnT, burnDmg, burnEl, slow, flash, act, actT, atkCount, dt, wanderT, life;
@@ -376,7 +420,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         }
     }
     private void teleportTo(float nx) {
-        nx = clamp(nx, 20, WORLD - 20);
+        nx = clamp(nx, seaLo(), seaHi());
         if (inSea(nx) && fruit != 0 && !onBoat && flyT <= 0 && morph == 0) {           // 바다 위로는 순간이동하지 않는다
             int s = seaAt(nx);
             if (s >= 0) nx = pface > 0 ? islX1(s) - 10 : islX0(s + 1) + 10;
@@ -937,9 +981,11 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
     private void buildWorld() {
         for (int i = 0; i < NI; i++) {
             float x0 = islX0(i);
-            for (int k = 0; k < 5; k++) addSpawn(i, x0 + 390 + k * 46, x0 + 330, x0 + 620);
+            int mt = mobOf(i);
+            for (int k = 0; k < 4; k++) addSpawn(mt, x0 + 460 + k * 110, x0 + 400, x0 + 860);           // 1무리
+            for (int k = 0; k < 3; k++) addSpawn(mt, x0 + 980 + k * 120, x0 + 940, x0 + 1300);          // 2무리
             int bi = 0;
-            for (int t = 13; t < SEA_T; t++) if (EISL[t] == i) { addSpawn(t, x0 + 660 + bi * 70, x0 + 620, islX1(i) - 80); bi++; }
+            for (int t = 13; t < NE; t++) if (isBoss(t) && EISL[t] == i) { addSpawn(t, x0 + 1420 + bi * 220, x0 + 1380 + bi * 200, islX1(i) - 80); bi++; }
             addNpc(i, 70, K_QUEST, 0);
             addNpc(i, 140, K_SPAWN, 0);
             addNpc(i, (int) ISL_W - 50, K_SAILOR, 0);
@@ -952,6 +998,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         addNpc(8, 210, K_BUSO, 0); addNpc(8, 270, K_SWORD, 5); addNpc(8, 330, K_MARKET, 0);
         addNpc(11, 210, K_STYLE, 3); addNpc(11, 270, K_SWORD, 6);
         addNpc(12, 210, K_STYLE, 4); addNpc(12, 330, K_AWAKE, 0);
+        addNpc(13, 210, K_MARKET, 0); addNpc(13, 270, K_SWORD, 5);
+        addNpc(21, 210, K_MARKET, 0); addNpc(21, 270, K_AWAKE, 0);
     }
     private void addSpawn(int type, float x, float mn, float mx) { Spawn s = new Spawn(); s.type = type; s.x = x; s.minX = mn; s.maxX = mx; spawns.add(s); }
     private void addNpc(int isl, int off, int kind, int par) { npcs.add(new int[]{isl, off, kind, par}); }
@@ -969,7 +1017,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
     private static float cos(float a) { return (float) Math.cos(a); }
     private float rnd(float a, float b) { return a + rng.nextFloat() * (b - a); }
     private static float[] seg(float x, float y, float a, float l) { return new float[]{x + sin(a) * l, y + cos(a) * l}; }
-    private void col(int c, int a) { pt.setColor(c); pt.setAlpha(a); }
+    private boolean flatProps;
+    private void col(int c, int a) { pt.setColor(c); pt.setAlpha(flatProps && c == INK && pt.getStyle() == Paint.Style.STROKE ? 0 : a); }
     private void stroke(float w) { pt.setStyle(Paint.Style.STROKE); pt.setStrokeWidth(w); }
     private void fill() { pt.setStyle(Paint.Style.FILL); }
     private static int lerpColor(int a, int b, float t) {
@@ -1233,6 +1282,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         for (int[] r : cd) for (int k = 0; k < NS; k++) if (r[k] > 0) r[k]--;
         if (buffT > 0) buffT--; if (auraT > 0) auraT--; if (barrierT > 0) barrierT--;
         if (dodgeT > 0) { dodgeT--; if (dodgeT % 3 == 0) ghost(); }
+        if ((Math.abs(pvx) > 6.5f || flyT > 0 && flyElem != 6 && Math.abs(pvx) > 4) && morph == 0 && tick % 3 == 0) ghost();   // 빠를 때 잔상
         updMorph();
         if (morph > 0) slot = 2;
         if (busoOn) { en -= 0.08f; if (en <= 0) { en = 0; busoOn = false; showToast("기력이 다 떨어졌어요", 16); } }
@@ -1277,7 +1327,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         if (edge[B_OBS] && hasObs) { obsOn = !obsOn; showToast(obsOn ? "견문색 패기 켜짐 (회피 " + obsLeft + "회)" : "견문색 패기 꺼짐", 16); }
 
         if (onBoat) {
-            px = clamp(px + pvx, 15, WORLD - 15);
+            px = clamp(px + pvx, seaLo(), seaHi());
             py = DECK + sin(tick * 0.08f) * 1.2f; pvy = 0; pOnG = true; airJumps = 0;
             if (!inSea(px)) {
                 onBoat = false; py = 0;
@@ -1302,7 +1352,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             if (diveT > 0) fly = true;
             if (!fly) pvy += water && fruit == 0 ? G * 0.3f : G;
             if (spinT > 0 && pvy > 1) pvy = 1;
-            px = clamp(px + pvx, 15, WORLD - 15);
+            px = clamp(px + pvx, seaLo(), seaHi());
             py += pvy;
             float g = inSea(px) ? 20 : 0;
             if (boatX >= 0 && inSea(px) && Math.abs(px - boatX) < 34 && pvy >= 0 && prevPy <= DECK + 2 && py >= DECK - 2) {
@@ -1452,6 +1502,11 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         en -= cost; cd[slot][k] = d[2];
         if (dNoCd) { cd[slot][k] = 0; en += cost; }
         skillFlash(k, elem);
+        // 스킬 발동: 발밑 충격파 + 방사 속도선
+        int sc2 = elem > 0 ? ECOL[elem] : 0xFFFFFFFF;
+        addFx(F_RING, px, py - 4, 0, 0, 14, 70, sc2); addFx(F_RING, px, py - 40, 0, 0, 10, 50, 0xFFFFFFFF);
+        for (int i = 0; i < 10; i++) { float an = rnd(0, 6.28f); addFx(F_SPARK, px + cos(an) * 20, py - 40 + sin(an) * 20, cos(an) * 9, sin(an) * 9, 12, 0, i % 2 == 0 ? sc2 : 0xFFFFFFFF); }
+        zoom = Math.max(zoom, 1.02f + k * 0.01f);
         castSid = 0;
         if (slot == 2) { fruitUse(k, d, dmg, elem); return; }
         switch (d[0]) {
@@ -1609,7 +1664,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
                 atks.add(a); break;
             }
             case P_TP: {
-                float ox = px, nx = clamp(px + pface * 230, 15, WORLD - 15);
+                float ox = px, nx = clamp(px + pface * 230, seaLo(), seaHi());
                 Atk a = new Atk();
                 a.fromP = true; a.x = (ox + nx) / 2; a.y = py - 34; a.w = Math.abs(nx - ox) + 30; a.h = 60; a.src = slot;
                 a.dmg = dmg; a.life = 1; a.elem = el; a.kbx = pface * 4; a.kby = -4; a.stun = 26; a.face = pface;
@@ -1751,6 +1806,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
     }
 
     private void upEnemy(Enemy e) {
+        if (!e.dead && Math.abs(e.x - px) > 2400) return;      // 멀리 있는 섬은 쉰다
         if (e.flash > 0) e.flash--;
         if (e.slow > 0) e.slow--;
         boolean sea = e.type == SEA_T;
@@ -1884,6 +1940,12 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         for (int i = 0; i < (crit ? 10 : 6); i++) addFx(F_SPARK, hx, hy, a.face * rnd(2, 8), rnd(-5, 3), 14, 0, a.elem > 0 ? ECOL[a.elem] : INK);
         if (crit) { zoom = Math.max(zoom, 1.05f); flashT = 3; }
         if (a.elem > 0) elemPuff(hx, hy, a.elem, 4);
+        // 타격 연출: 하얀 베기선 + 충격 고리 + 먹물 튀김
+        int ec = a.elem > 0 ? ECOL[a.elem] : 0xFFFFFFFF;
+        Fx sl = addSlash(hx, hy, rnd(-0.9f, 0.9f), crit ? 110 : 76, 0xFFFFFFFF); sl.face = a.face;
+        if (crit || boss) { Fx s2 = addSlash(hx, hy, rnd(-0.9f, 0.9f) + 1.57f, crit ? 90 : 60, ec); s2.face = -a.face; }
+        addFx(F_RING, hx, hy, 0, 0, 10, crit ? 70 : 44, ec);
+        for (int i = 0; i < (crit ? 6 : 3); i++) addFx(F_PUFF, hx, hy, a.face * rnd(1, 5), rnd(-3, 1), rnd(14, 22), rnd(3, 6), 0xFF111111);
         txt(e.x + rnd(-6, 6), e.y - 74 * e.s, (crit ? "!" : "") + fmt(dm), crit ? 0xFFFFD23A : 0xFFFFFFFF, crit ? 21 : 16);
         hitStop = crit ? 5 : 2;
         shake = Math.max(shake, crit ? 6 : 3);
@@ -1899,8 +1961,16 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             impactT = 14; impactC = ECOL[F_ELEM[e.cf]]; zoom = 1.12f; flashT = 3;
             return;
         }
+        // 처치 연출: 충격파 + 방사 섬광 + 먹물 폭발
+        float kx = e.x, ky = e.y - 40 * e.s;
+        for (int i = 0; i < 2; i++) addFx(F_RING, kx, ky, 0, 0, 16 + i * 6, (boss ? 160 : 90) + i * 40, i == 0 ? 0xFFFFFFFF : 0xFFFFD23A);
+        addFx(F_FLARE, kx, ky, 0, 0, 14, boss ? 140 : 80, 0xFFFFF4D0);
+        for (int i = 0; i < (boss ? 24 : 12); i++) { float an = rnd(0, 6.28f), sp = rnd(4, 12); addFx(F_SPARK, kx, ky, cos(an) * sp, sin(an) * sp, rnd(14, 24), 0, i % 2 == 0 ? 0xFFFFFFFF : 0xFFFFD23A); }
+        for (int i = 0; i < (boss ? 14 : 7); i++) addFx(F_PUFF, kx, ky, rnd(-5, 5), rnd(-5, 2), rnd(20, 34), rnd(6, 12), 0xFF111111);
+        hitStop = Math.max(hitStop, boss ? 10 : 4); shake = Math.max(shake, boss ? 12 : 5); zoom = Math.max(zoom, boss ? 1.1f : 1.03f);
+        if (boss) { impactT = 10; impactC = 0xFFFFD23A; }
         int gx = expOf(e), gb = beliOf(e);
-        addExp(gx); beli += gb;
+        addExp(gx); beli = (int) Math.min(Integer.MAX_VALUE, (long) beli + gb);
         txt(e.x, e.y - 96 * e.s, "+" + fmt(gx) + " XP", 0xFF7FE3FF, 13);
         txt(e.x, e.y - 82 * e.s, "+" + fmt(gb) + " B", EXPY, 13);
         // 숙련도
@@ -2636,7 +2706,9 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         col(dark ? 0xFF3A4A5A : 0xFF7CC0E6, 255); c.drawRect(0, hor, W, hor + 5, pt);
         c.save();
         c.translate(-camX, gy - camY);
+        flatProps = true;
         for (int i = 0; i < NI; i++) drawIsland(c, i);
+        flatProps = false;
         for (int s = 0; s < NI - 1; s++) {
             float a = islX1(s), bb = islX0(s + 1);
             if (bb < camX - 20 || a > camX + W + 20) continue;
@@ -2652,19 +2724,36 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         if (x1 < camX - 60 || x0 > camX + W + 60) return;
         boolean ship = idx == 4;
         switch (idx) {
-            case 0: for (float hx : new float[]{180, 300}) drawHouse(c, x0 + hx, ((int) hx / 10) % 3); for (float k : new float[]{20, 480, 700, 860}) drawPalm(c, x0 + k, 1); break;
-            case 1: drawTent(c, x0 + 260, 0xFFD84A3A); drawTent(c, x0 + 420, 0xFF3A7AD8); flag(c, x0 + 560, 0, 0xFF111111, 0xFFFFFFFF, true); for (float k : new float[]{700, 840}) drawPalm(c, x0 + k, 1); break;
-            case 2: drawFort(c, x0 + 220, x0 + 600, 0xFFC9CDD2); break;
-            case 3: drawArch(c, x0 + 300); drawArch(c, x0 + 520); for (float k : new float[]{40, 760}) drawPalm(c, x0 + k, 1); break;
+            case 0: for (float hx : new float[]{180, 300, 620}) drawHouse(c, x0 + hx * 2, ((int) hx / 10) % 3); for (float k : new float[]{20, 480, 700, 860}) drawPalm(c, x0 + k * 2, 1); break;
+            case 1: drawTent(c, x0 + 520, 0xFFD84A3A); drawTent(c, x0 + 840, 0xFF3A7AD8); flag(c, x0 + 1120, 0, 0xFF111111, 0xFFFFFFFF, true); for (float k : new float[]{700, 840}) drawPalm(c, x0 + k * 2, 1); break;
+            case 2: drawFort(c, x0 + 440, x0 + 1200, 0xFFC9CDD2); break;
+            case 3: drawArch(c, x0 + 600); drawArch(c, x0 + 1040); for (float k : new float[]{40, 760}) drawPalm(c, x0 + k * 2, 1); break;
             case 4: drawShipDeck(c, x0, x1); break;
-            case 5: for (float k : new float[]{30, 260, 420, 560, 720, 860}) drawPine(c, x0 + k); break;
-            case 6: drawPyramid(c, x0 + 560); for (float k : new float[]{60, 300, 420, 820}) drawCactus(c, x0 + k); break;
-            case 7: drawTemple(c, x0 + 480); break;
-            case 8: for (float k : new float[]{40, 360, 560, 800}) drawMangrove(c, x0 + k); break;
-            case 9: drawCourt(c, x0 + 420); break;
-            case 10: for (float k : new float[]{40, 260, 480, 720}) drawDeadTree(c, x0 + k); for (float k : new float[]{330, 400, 560, 640}) drawGrave(c, x0 + k); break;
-            case 11: drawFort(c, x0 + 260, x0 + 860, 0xFF8A7A6A); flag(c, x0 + 500, -84, 0xFFFFFFFF, 0xFF2B5EA8, false); break;
-            case 12: drawDome(c, x0 + 500); for (float k : new float[]{60, 260, 760}) drawCoral(c, x0 + k); break;
+            case 5: for (float k : new float[]{30, 260, 420, 560, 720, 860}) drawPine(c, x0 + k * 2); break;
+            case 6: drawPyramid(c, x0 + 1120); for (float k : new float[]{60, 300, 420, 820}) drawCactus(c, x0 + k * 2); break;
+            case 7: drawTemple(c, x0 + 960); break;
+            case 8: for (float k : new float[]{40, 360, 560, 800}) drawMangrove(c, x0 + k * 2); break;
+            case 9: drawCourt(c, x0 + 840); break;
+            case 10: for (float k : new float[]{40, 260, 480, 720}) drawDeadTree(c, x0 + k * 2); for (float k : new float[]{330, 400, 560, 640}) drawGrave(c, x0 + k * 2); break;
+            case 11: drawFort(c, x0 + 520, x0 + 1720, 0xFF8A7A6A); flag(c, x0 + 1000, -84, 0xFFFFFFFF, 0xFF2B5EA8, false); break;
+            case 12: drawDome(c, x0 + 1000); for (float k : new float[]{60, 260, 760}) drawCoral(c, x0 + k * 2); break;
+            // ----- 2세계 -----
+            case 13: drawTemple(c, x0 + 700); for (float hx : new float[]{300, 1300}) drawHouse(c, x0 + hx, 2); for (float k : new float[]{100, 1100, 1650}) drawCherry(c, x0 + k); break;
+            case 14: for (float k : new float[]{80, 520, 1000, 1500}) drawDeadTree(c, x0 + k); for (float k : new float[]{300, 700, 1200, 1400}) drawGrave(c, x0 + k); drawSkullRock(c, x0 + 900); break;
+            case 15: drawPyramid(c, x0 + 900); drawPyramid(c, x0 + 1500); for (float k : new float[]{120, 600, 1250}) drawCactus(c, x0 + k); break;
+            case 16: for (float hx : new float[]{300, 800, 1300}) drawHouse(c, x0 + hx, 1); drawCake(c, x0 + 1050); break;
+            case 17: for (float k : new float[]{80, 400, 640}) drawPine(c, x0 + k); for (float k : new float[]{1100, 1350, 1650}) drawDeadTree(c, x0 + k); break;
+            case 18: drawSkullRock(c, x0 + 1000); flag(c, x0 + 600, 0, 0xFF111111, 0xFFFFFFFF, true); for (float k : new float[]{150, 1500}) drawPalm(c, x0 + k, 1); break;
+            case 19: drawFort(c, x0 + 400, x0 + 1500, 0xFFDCE0E6); flag(c, x0 + 950, -84, 0xFFFFFFFF, 0xFF2B5EA8, false); break;
+            case 20: drawCourt(c, x0 + 900); for (float k : new float[]{100, 500, 1400, 1700}) drawCherry(c, x0 + k); break;
+            // ----- 3세계 -----
+            case 21: drawDome(c, x0 + 900); for (float k : new float[]{150, 500, 1300, 1600}) drawCoral(c, x0 + k); break;
+            case 22: for (float k : new float[]{100, 500, 900, 1300, 1700}) drawPalm(c, x0 + k, 1); break;
+            case 23: drawFort(c, x0 + 300, x0 + 1600, 0xFF5A4A4A); flag(c, x0 + 950, -84, 0xFF8A1A1A, 0xFF111111, false); break;
+            case 24: drawCourt(c, x0 + 900); drawArch(c, x0 + 400); drawArch(c, x0 + 1450); break;
+            case 25: drawFort(c, x0 + 500, x0 + 1400, 0xFF8A8A90); for (float k : new float[]{150, 1600}) drawDeadTree(c, x0 + k); break;
+            case 26: drawArch(c, x0 + 600); drawArch(c, x0 + 1200); for (float k : new float[]{150, 900, 1650}) drawPalm(c, x0 + k, 1); break;
+            case 27: for (float k : new float[]{80, 360, 700, 1050, 1400, 1700}) drawMangrove(c, x0 + k); drawSkullRock(c, x0 + 1200); break;
         }
         if (ship) return;
         boolean sky = idx == 7;
@@ -2765,6 +2854,25 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         col(0xFFC89A50, 255); path.reset(); path.moveTo(x, -130); path.lineTo(x + 140, 0); path.lineTo(x + 30, 0); path.close(); c.drawPath(path, pt);
         stroke(2); col(INK, 255); path.reset(); path.moveTo(x - 140, 0); path.lineTo(x, -130); path.lineTo(x + 140, 0); c.drawPath(path, pt);
         stroke(1); col(0xFF000000, 50); for (float y = -110; y < 0; y += 20) { float hw = 140 * (1 + y / 130f); c.drawLine(x - hw, y, x + hw, y, pt); }
+    }
+    private void drawCherry(Canvas c, float x) {   // 벚나무
+        stroke(6); col(0xFF5A3A2A, 255); c.drawLine(x, 0, x + 4, -60, pt); c.drawLine(x + 3, -40, x + 22, -62, pt);
+        fill(); col(0xFFF4B8C8, 255);
+        c.drawCircle(x - 14, -70, 22, pt); c.drawCircle(x + 14, -78, 24, pt); c.drawCircle(x + 30, -62, 18, pt); c.drawCircle(x, -90, 18, pt);
+        col(0xFFE890A8, 255); c.drawCircle(x + 20, -70, 10, pt); c.drawCircle(x - 10, -64, 8, pt);
+    }
+    private void drawSkullRock(Canvas c, float x) {   // 해골 바위
+        fill(); col(0xFFD8D0C0, 255); c.drawOval(new RectF(x - 70, -150, x + 70, -10), pt); c.drawRect(x - 40, -40, x + 40, 0, pt);
+        col(0xFF2A2A2A, 255); c.drawOval(new RectF(x - 44, -110, x - 10, -70), pt); c.drawOval(new RectF(x + 10, -110, x + 44, -70), pt);
+        path.reset(); path.moveTo(x, -66); path.lineTo(x - 8, -48); path.lineTo(x + 8, -48); path.close(); c.drawPath(path, pt);
+        for (int i = -3; i <= 3; i++) c.drawRect(x + i * 10 - 3, -30, x + i * 10 + 3, -12, pt);
+    }
+    private void drawCake(Canvas c, float x) {   // 거대 케이크 성
+        fill(); col(0xFFF8E8D0, 255); c.drawRect(x - 90, -60, x + 90, 0, pt);
+        col(0xFFF0C8D8, 255); c.drawRect(x - 64, -120, x + 64, -60, pt);
+        col(0xFFFFF4F8, 255); c.drawRect(x - 40, -170, x + 40, -120, pt);
+        col(0xFFE84A6A, 255); c.drawCircle(x, -180, 12, pt);
+        col(0xFF8A5A3A, 255); for (int i = 0; i < 3; i++) c.drawRect(x - 90 + i * 26 * 0, -64 + 0, x + 90, -56, pt);
     }
     private void drawPine(Canvas c, float x) {
         stroke(5); col(0xFF6B4423, 255); c.drawLine(x, 0, x, -24, pt);
@@ -4023,21 +4131,26 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         stroke(1.2f); col(0xFFFFFFFF, 45); c.drawRoundRect(r, rad, rad, pt);
     }
 
+    private float mmX, mmLo, mmSpan = 1, mmW;
+    private float mm(float v) { return mmX + (v - mmLo) / mmSpan * mmW; }
     private void drawMinimap(Canvas c) {
         float mw = Math.min(340, W - 470), mx = W / 2 - mw / 2, my = 10;
         if (mw < 120) return;
+        fill(); col(0xFFFFFFFF, 150); c.drawRoundRect(new RectF(mx - 8, my - 4, mx + mw + 8, my + 33), 6, 6, pt);
         stroke(1); col(0xFF333333, 255); c.drawLine(mx, my + 6, mx + mw, my + 6, pt);
-        for (int i = 0; i < NI; i++) {
-            float a = mx + islX0(i) / WORLD * mw, b = mx + islX1(i) / WORLD * mw;
+        mmX = mx; mmLo = seaLo(); mmSpan = seaHi() - mmLo; mmW = mw;
+        float lo = mmLo, span = mmSpan;
+        for (int i = SEA_FIRST[curSea()]; i <= SEA_LAST[curSea()]; i++) {
+            float a = mm(islX0(i)), b = mm(islX1(i));
             fill(); col(i == lastIsland ? 0xFFE07000 : lv >= ISL_LV[i] ? 0xFF8A6A3A : 0xFFAAAAAA, 255); c.drawRect(a, my + 3, b, my + 9, pt);
         }
-        for (WFruit f : wfruits) { fill(); col(RAR_COL[F_RAR[f.type]], 255); c.drawCircle(mx + f.x / WORLD * mw, my + 6, 3, pt); }
-        if (boatX >= 0) { fill(); col(0xFF6B4423, 255); c.drawRect(mx + boatX / WORLD * mw - 2, my + 9, mx + boatX / WORLD * mw + 2, my + 13, pt); }
-        float pxm = mx + px / WORLD * mw;
+        for (WFruit f : wfruits) if (f.x >= lo && f.x <= lo + span) { fill(); col(RAR_COL[F_RAR[f.type]], 255); c.drawCircle(mm(f.x), my + 6, 3, pt); }
+        if (boatX >= 0) { float bx = mm(boatX); fill(); col(0xFF6B4423, 255); c.drawRect(bx - 2, my + 9, bx + 2, my + 13, pt); }
+        float pxm = mm(px);
         fill(); col(0xFF111111, 255); c.drawCircle(pxm, my + 6, 3.5f, pt);
         int il = islAt(px);
         pt.setTextAlign(Paint.Align.CENTER); pt.setTextSize(11); col(0xFF222222, 255);
-        c.drawText(il >= 0 ? ISL[il] : "바다", W / 2, my + 28, pt);
+        c.drawText(SEA_NAME[curSea()] + "  ·  " + (il >= 0 ? ISL[il] : "바다"), W / 2, my + 28, pt);
     }
 
     private void flatBar(Canvas c, float x, float y, float w, float h, float v, int color) {
@@ -4047,6 +4160,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
     }
     private void drawHud(Canvas c) {
         // 플래시 게임식: 단순한 글자 + 테두리 막대
+        fill(); col(0xFFFFFFFF, 150); c.drawRoundRect(new RectF(4, 6, 262, 86), 6, 6, pt);
         pt.setTextAlign(Paint.Align.LEFT); pt.setTextSize(9); fill(); col(0xFF222222, 255);
         c.drawText("Lv", 12, 24, pt); pt.setTextSize(18); c.drawText("" + lv, 26, 25, pt);
         pt.setTextSize(9);
@@ -4237,8 +4351,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             c.drawText("섬 텔레포트", lx, y, pt);
             y += 8;
             for (int i = 0; i < NI; i++) {
-                float bw = w / 7;
-                pButton(c, new RectF(lx + (i % 7) * bw, y + (i / 7) * 34, lx + (i % 7 + 1) * bw - 5, y + (i / 7) * 34 + 28), ISL[i], 3200 + i, true);
+                float bw = w / 10;
+                pButton(c, new RectF(lx + (i % 10) * bw, y + (i / 10) * 30, lx + (i % 10 + 1) * bw - 4, y + (i / 10) * 30 + 26), ISL[i], 3200 + i, true);
             }
         }
     }
@@ -4278,7 +4392,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             case 3300: case 3301: adminPage = a - 3300; return;
             default:
                 if (a >= 3101 && a <= 3100 + NF) { fruit = a - 3100; slot = 2; java.util.Arrays.fill(cd[2], 0); showToast(FRUIT[fruit], 18); }
-                else if (a >= 3200 && a < 3200 + NI) { px = islX0(a - 3200) + 200; py = 0; pvx = pvy = 0; onBoat = false; flyT = 0; menu = M_NONE; showToast(ISL[a - 3200], 26); }
+                else if (a >= 3200 && a < 3200 + NI) { travelTo(a - 3200); menu = M_NONE; showToast(ISL[a - 3200], 26); }
         }
         save();
     }
@@ -4353,11 +4467,22 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         if (a == 460 || a == 461) {                    // 배 소환 (오른쪽/왼쪽 부두)
             int isl = npcs.get(talkNpc)[0];
             boolean right = a == 460;
-            if ((right && isl >= NI - 1) || (!right && isl == 0)) return;
+            int sea = seaOf(isl);
+            if ((right && isl >= SEA_LAST[sea]) || (!right && isl <= SEA_FIRST[sea])) return;
             boatX = right ? islX1(isl) + 50 : islX0(isl) - 50;
             px = boatX; py = DECK; pvx = 0; pvy = 0; onBoat = true; pface = right ? 1 : -1;
             puffs(boatX, 16, 8); menu = M_NONE;
             showToast(BOAT[boat] + " 출항! → " + ISL[clampI(isl + (right ? 1 : -1))], 18);
+            return;
+        }
+        if (a == 470 || a == 471) {                    // 다른 세계로 이동
+            int sea = seaOf(npcs.get(talkNpc)[0]) + (a == 470 ? 1 : -1);
+            if (sea < 0 || sea > 2 || lv < SEA_REQ[sea]) return;
+            int to = a == 470 ? SEA_FIRST[sea] : SEA_LAST[sea];
+            travelTo(to); menu = M_NONE;
+            impactT = 16; impactC = 0xFF3AA0FF; zoom = 1.12f; flashT = 4;
+            for (int i = 0; i < 3; i++) addFx(F_RING, px, py - 40, 0, 0, 24 + i * 8, 120 + i * 60, 0xFF7FD3FF);
+            showToast(SEA_NAME[sea] + " 도착!  " + ISL[to], 28);
             return;
         }
         if (a >= 500 && a < 504 && pts > 0) { addStat(a - 500, 1); return; }
@@ -4369,6 +4494,10 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         if (a >= 3000 && a < 3400) { adminAct(a); return; }
     }
     private int clampI(int v) { return v < 0 ? 0 : v >= NI ? NI - 1 : v; }
+    private void travelTo(int isl) {
+        lastIsland = isl; px = islX0(isl) + 200; py = 0; pvx = pvy = 0; onBoat = false; boatX = -1; flyT = 0;
+        camX = clamp(px - W * 0.45f, seaLo() - 15, Math.max(seaLo() - 15, seaHi() + 15 - W)); save();
+    }
     private int NPCSafeIsl() { return talkNpc >= 0 ? npcs.get(talkNpc)[0] : 0; }
     private void addStat(int which, int n) {
         n = Math.min(n, pts); pts -= n;
@@ -4491,11 +4620,11 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             case K_QUEST: {
                 c.drawText(qTarget >= 0 ? "이미 받은 퀘스트가 있어요. 먼저 끝내고 오세요." : "어떤 일을 맡으시겠어요? 몇 번이든 다시 받을 수 있어요.", lx, y + 22, pt);
                 float yy = y + 36;
-                int mob = isl;
+                int mob = mobOf(isl);
                 pButton(c, new RectF(lx, yy, rx, yy + 32), EN[mob] + " 5명 처치   (Lv." + ELV[mob] + ")   " + fmt(needExp(ELV[mob]) * 7L) + " XP", 1000 + mob, qTarget < 0 && lv >= ISL_LV[isl]);
                 yy += 38;
-                for (int t = 13; t < SEA_T; t++) {
-                    if (EISL[t] != isl) continue;
+                for (int t = 13; t < NE; t++) {
+                    if (!isBoss(t) || EISL[t] != isl) continue;
                     pButton(c, new RectF(lx, yy, rx, yy + 32), EN[t] + " 처치   (Lv." + ELV[t] + ")   " + fmt(needExp(ELV[t]) * 14L) + " XP", 1000 + t, qTarget < 0 && lv >= ELV[t] - 10);
                     yy += 38;
                 }
@@ -4582,7 +4711,10 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             }
             case K_SAILOR: {
                 c.drawText("배가 필요하면 말씀하세요. 지금 배: " + BOAT[boat] + " (속도 " + BOAT_SPD[boat] + ")", lx, y + 22, pt);
-                boolean canR = isl < NI - 1, canL = isl > 0;
+                int sea = seaOf(isl);
+                boolean canR = isl < SEA_LAST[sea], canL = isl > SEA_FIRST[sea];
+                if (isl == SEA_LAST[sea] && sea < 2) { canR = false; pButton(c, new RectF(lx, y + 206, rx, y + 240), SEA_NAME[sea + 1] + "로 건너가기  (Lv." + SEA_REQ[sea + 1] + " 이상)", 470, lv >= SEA_REQ[sea + 1]); }
+                if (isl == SEA_FIRST[sea] && sea > 0) { canL = false; pButton(c, new RectF(lx, y + 206, rx, y + 240), SEA_NAME[sea - 1] + "로 돌아가기", 471, true); }
                 pButton(c, new RectF(lx, y + 36, W / 2 - 6, y + 72), canL ? "← " + ISL[isl - 1] + " 쪽으로 출항" : "← (없음)", 461, canL);
                 pButton(c, new RectF(W / 2 + 6, y + 36, rx, y + 72), canR ? ISL[isl + 1] + " 쪽으로 출항 →" : "(없음) →", 460, canR);
                 for (int b = 0; b < 3; b++) {
@@ -4602,7 +4734,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         c.drawColor(Color.WHITE);
         c.save();
         c.scale(sc, sc);
-        camX = lerp(camX, clamp(px - W * 0.45f, 0, Math.max(0, WORLD - W)), 0.12f);
+        camX = lerp(camX, clamp(px - W * 0.45f, seaLo() - 15, Math.max(seaLo() - 15, seaHi() + 15 - W)), 0.12f);
         camY = lerp(camY, Math.min(0, py + 70) * 0.8f, 0.1f);
 
         c.save();
