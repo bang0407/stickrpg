@@ -156,7 +156,10 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
 
     private static final int TITLE = 0, PLAY = 1, DEAD = 2;
     private static final int M_NONE = 0, M_TALK = 1, M_STATS = 2, M_FRUIT = 3;
-    private int state = TITLE, menu = M_NONE, talkNpc = -1, pickFruit, statsTab;
+    private int state = TITLE, menu = M_NONE, talkNpc = -1, pickFruit, statsTab, adminPage;
+    // 관리자 디버그
+    private boolean dGod, dNoCd, dOneShot, dHitbox, dFps;
+    private int fpsCnt, fpsShow; private long fpsT;
 
     // ================= 저장 =================
     private int lv, exp, beli, pts, sMel, sDef, sSwd, sFru, fruit, swordOwn, sword, styleOwn, style, boatOwn, boat, spawnIsl, lastIsland;
@@ -464,6 +467,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             Canvas c = Build.VERSION.SDK_INT >= 26 ? holder.lockHardwareCanvas() : holder.lockCanvas();
             if (c == null) continue;
             try { render(c); } finally { holder.unlockCanvasAndPost(c); }
+            fpsCnt++; if (now - fpsT > 1_000_000_000L) { fpsShow = fpsCnt; fpsCnt = 0; fpsT = now; }
         }
     }
 
@@ -756,6 +760,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         float base = slot == 0 ? fistDmg() : slot == 1 ? swordDmg() : fruitDmg();
         float dmg = base * d[1] / 10f * (buffT > 0 ? 1.25f : 1f);
         en -= cost; cd[slot][k] = d[2];
+        if (dNoCd) { cd[slot][k] = 0; en += cost; }
         skillFlash(k, elem);
         switch (d[0]) {
             case P_RAPID: rapidT = 40; rapidDmg = dmg / 6f; rapidElem = elem; break;
@@ -951,7 +956,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
     }
 
     private void hurtPlayer(float d, int dir, boolean silent) {
-        if (state != PLAY) return;
+        if (state != PLAY || dGod) return;
         if (!silent && pInv > 0) return;
         if (!silent && hasObs && obsOn && obsLeft > 0) {
             obsLeft--; obsRegen = 0;
@@ -1161,7 +1166,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         float d = a.dmg * rnd(0.9f, 1.1f);
         boolean crit = rng.nextFloat() < 0.1f;
         if (crit) d *= 1.6f;
-        int dm = Math.max(1, Math.round(d));
+        int dm = dOneShot ? e.hp : Math.max(1, Math.round(d));
         e.hp -= dm; e.flash = 5; e.aggro = true; e.wind = 0;
         lastSlotHit = a.src;
         if (boss) e.act = 0;
@@ -2458,6 +2463,87 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         }
     }
 
+
+    // ================= 관리자 디버그 =================
+    private void drawAdmin(Canvas c, float lx, float rx, float y) {
+        float w = rx - lx;
+        pButton(c, new RectF(rx - 150, y - 50, rx - 78, y - 22), adminPage == 0 ? "▶ 1" : "1", 3300, true);
+        pButton(c, new RectF(rx - 72, y - 50, rx, y - 22), adminPage == 1 ? "▶ 2" : "2", 3301, true);
+        pt.setTextAlign(Paint.Align.LEFT); pt.setTextSize(11.5f); fill(); col(PGOLD, 255);
+        if (adminPage == 0) {
+            c.drawText("레벨  Lv." + lv, lx, y, pt);
+            String[] lb = {"-100", "+1", "+10", "+100", "MAX"};
+            for (int i = 0; i < 5; i++) pButton(c, new RectF(lx + 110 + i * (w - 110) / 5, y - 16, lx + 110 + (i + 1) * (w - 110) / 5 - 5, y + 10), lb[i], 3000 + i, true);
+            y += 34; fill(); col(PGOLD, 255); pt.setTextAlign(Paint.Align.LEFT); pt.setTextSize(11.5f);
+            c.drawText("베리  " + fmt(beli), lx, y, pt);
+            String[] bb = {"+100만", "+1000만", "+1억", "0으로"};
+            for (int i = 0; i < 4; i++) pButton(c, new RectF(lx + 150 + i * (w - 150) / 4, y - 16, lx + 150 + (i + 1) * (w - 150) / 4 - 5, y + 10), bb[i], 3010 + i, true);
+            y += 22;
+            String[] ul = {"전부 해금", "스탯 초기화", "스탯 자동분배", "체력/기력 회복"};
+            for (int i = 0; i < 4; i++) pButton(c, new RectF(lx + i * w / 4, y, lx + (i + 1) * w / 4 - 5, y + 30), ul[i], 3020 + i, true);
+            y += 38;
+            String[] tg = {"무적", "쿨타임 0", "원킬", "히트박스", "FPS"};
+            boolean[] on = {dGod, dNoCd, dOneShot, dHitbox, dFps};
+            for (int i = 0; i < 5; i++) pButton(c, new RectF(lx + i * w / 5, y, lx + (i + 1) * w / 5 - 5, y + 30), (on[i] ? "● " : "○ ") + tg[i], 3030 + i, true);
+            y += 38;
+            String[] mi = {"주변 적 처치", "땅 열매 소환", "암시장 갱신", "세이브 초기화"};
+            for (int i = 0; i < 4; i++) pButton(c, new RectF(lx + i * w / 4, y, lx + (i + 1) * w / 4 - 5, y + 30), mi[i], 3040 + i, true);
+        } else {
+            c.drawText("열매 바로 먹기", lx, y, pt);
+            y += 8;
+            for (int f = 1; f <= NF; f++) {
+                int i = f - 1; float bw = w / 7;
+                pButton(c, new RectF(lx + (i % 7) * bw, y + (i / 7) * 34, lx + (i % 7 + 1) * bw - 5, y + (i / 7) * 34 + 28), (fruit == f ? "● " : "") + FRUIT[f].replace(" 열매", ""), 3100 + f, true);
+            }
+            y += 84; fill(); col(PGOLD, 255); pt.setTextAlign(Paint.Align.LEFT); pt.setTextSize(11.5f);
+            c.drawText("섬 텔레포트", lx, y, pt);
+            y += 8;
+            for (int i = 0; i < NI; i++) {
+                float bw = w / 7;
+                pButton(c, new RectF(lx + (i % 7) * bw, y + (i / 7) * 34, lx + (i % 7 + 1) * bw - 5, y + (i / 7) * 34 + 28), ISL[i], 3200 + i, true);
+            }
+        }
+    }
+    private void adminSetLv(int n) {
+        n = Math.max(1, Math.min(MAX_LV, n));
+        lv = n; exp = 0;
+        int spent = sMel + sDef + sSwd + sFru, total = 3 * (lv - 1);
+        if (spent > total) { sMel = sDef = sSwd = sFru = 0; spent = 0; }
+        pts = total - spent; php = maxHp(); en = maxEn();
+    }
+    private void adminAct(int a) {
+        switch (a) {
+            case 3000: adminSetLv(lv - 100); break;
+            case 3001: adminSetLv(lv + 1); break;
+            case 3002: adminSetLv(lv + 10); break;
+            case 3003: adminSetLv(lv + 100); break;
+            case 3004: adminSetLv(MAX_LV); break;
+            case 3010: beli = (int) Math.min(Integer.MAX_VALUE, beli + 1_000_000L); break;
+            case 3011: beli = (int) Math.min(Integer.MAX_VALUE, beli + 10_000_000L); break;
+            case 3012: beli = (int) Math.min(Integer.MAX_VALUE, beli + 100_000_000L); break;
+            case 3013: beli = 0; break;
+            case 3020: styleOwn = (1 << STYLE.length) - 1; swordOwn = (1 << SWORD.length) - 1; boatOwn = (1 << BOAT.length) - 1;
+                hasBuso = hasObs = hasSoru = true; showToast("전부 해금!", 18); break;
+            case 3021: sMel = sDef = sSwd = sFru = 0; pts = 3 * (lv - 1); php = Math.min(php, maxHp()); break;
+            case 3022: { int q = pts / 4; sMel += q; sDef += q; sSwd += q; sFru += pts - q * 3; pts = 0; php = maxHp(); break; }
+            case 3023: php = maxHp(); en = maxEn(); break;
+            case 3030: dGod = !dGod; break;
+            case 3031: dNoCd = !dNoCd; if (dNoCd) for (int[] r : cd) java.util.Arrays.fill(r, 0); break;
+            case 3032: dOneShot = !dOneShot; break;
+            case 3033: dHitbox = !dHitbox; break;
+            case 3034: dFps = !dFps; break;
+            case 3040: for (Enemy e : enemies) if (!e.dead && Math.abs(e.x - px) < 700) killEnemy(e, e.x > px ? 1 : -1); break;
+            case 3041: fruitSpawnT = 1; break;
+            case 3042: rollMarket(); showToast("암시장 재고 갱신", 16); break;
+            case 3043: resetSave(); respawnPlayer(); menu = M_NONE; showToast(ISL[0], 30); break;
+            case 3300: case 3301: adminPage = a - 3300; return;
+            default:
+                if (a >= 3101 && a <= 3100 + NF) { fruit = a - 3100; slot = 2; java.util.Arrays.fill(cd[2], 0); showToast(FRUIT[fruit], 18); }
+                else if (a >= 3200 && a < 3200 + NI) { px = islX0(a - 3200) + 200; py = 0; pvx = pvy = 0; onBoat = false; flyT = 0; menu = M_NONE; showToast(ISL[a - 3200], 26); }
+        }
+        save();
+    }
+
     // ================= 패널 =================
     private void pButton(Canvas c, RectF r, String s, int act, boolean en) {
         fill(); col(0xFF000000, 90); c.drawRoundRect(new RectF(r.left + 1, r.top + 3, r.right + 1, r.bottom + 3), 7, 7, pt);
@@ -2538,7 +2624,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         if (a >= 520 && a < 524 && pts > 0) { addStat(a - 520, 100); return; }
         if (a >= 600 && a < 605) { int s = a - 600; if ((styleOwn & (1 << s)) != 0) { style = s; java.util.Arrays.fill(cd[0], 0); save(); } return; }
         if (a >= 610 && a < 618) { int s = a - 610; if ((swordOwn & (1 << s)) != 0) { sword = s; save(); } return; }
-        if (a >= 700 && a < 703) { statsTab = a - 700; }
+        if (a >= 700 && a < 704) { statsTab = a - 700; }
+        if (a >= 3000 && a < 3400) { adminAct(a); return; }
     }
     private int clampI(int v) { return v < 0 ? 0 : v >= NI ? NI - 1 : v; }
     private int NPCSafeIsl() { return talkNpc >= 0 ? npcs.get(talkNpc)[0] : 0; }
@@ -2592,8 +2679,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             return;
         }
         if (menu == M_STATS) {
-            String[] tabs = {"스탯", "장비", "정보"};
-            for (int i = 0; i < 3; i++) pButton(c, new RectF(lx + i * 90, r.top + 12, lx + i * 90 + 82, r.top + 40), (statsTab == i ? "▶ " : "") + tabs[i], 700 + i, true);
+            String[] tabs = {"스탯", "장비", "정보", "관리자"};
+            for (int i = 0; i < 4; i++) pButton(c, new RectF(lx + i * 90, r.top + 12, lx + i * 90 + 82, r.top + 40), (statsTab == i ? "▶ " : "") + tabs[i], 700 + i, true);
             y = r.top + 62;
             pt.setTextAlign(Paint.Align.LEFT);
             if (statsTab == 0) {
@@ -2624,6 +2711,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
                     float bx = lx + (s % 4) * ((rx - lx) / 4), by = y + 104 + (s / 4) * 36;
                     pButton(c, new RectF(bx, by, bx + (rx - lx) / 4 - 6, by + 30), (sword == s && own ? "● " : "") + (own ? SWORD[s] : "???"), 610 + s, own);
                 }
+            } else if (statsTab == 3) {
+                drawAdmin(c, lx, rx, y);
             } else {
                 pt.setTextSize(12); fill(); col(PTXT, 255);
                 String[] lines = {
@@ -2782,6 +2871,13 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         if (busoOn && tick % 4 == 0) addFx(F_SPARK, px + rnd(-10, 10), py - rnd(20, 50), rnd(-1, 1), rnd(-2, -0.5f), 10, 0, 0xFF9A6AC8);
         drawAtks(c);
         drawFx(c);
+        if (dHitbox) {
+            stroke(1.2f);
+            for (Atk a : atks) { col(a.fromP ? 0xFF30FF60 : 0xFFFF3030, 230); c.drawRect(a.x - a.w / 2, a.y - a.h / 2, a.x + a.w / 2, a.y + a.h / 2, pt); }
+            col(0xFF30C0FF, 230);
+            for (Enemy e : enemies) if (!e.dead) c.drawRect(e.x - 12 * e.s, e.y - 62 * e.s, e.x + 12 * e.s, e.y, pt);
+            col(0xFFFFFF30, 230); c.drawRect(px - 11, py - 60, px + 11, py, pt);
+        }
         for (int s = 0; s < NI - 1; s++) {
             float a = islX1(s), b = islX0(s + 1);
             if (b < camX || a > camX + W) continue;
@@ -2803,6 +2899,11 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         if (flashT > 0) { fill(); col(0xFFFFFFFF, 60 * flashT); c.drawRect(0, 0, W, H, pt); }
 
         if (state != TITLE) drawHud(c);
+        if (dFps || dGod || dNoCd || dOneShot) {
+            pt.setTextAlign(Paint.Align.RIGHT); pt.setTextSize(10);
+            String t = (dFps ? fpsShow + " FPS  " : "") + (dGod ? "[무적] " : "") + (dNoCd ? "[쿨0] " : "") + (dOneShot ? "[원킬]" : "");
+            outlineText(c, t, W - 70, 70, 0xFFFF6A6A);
+        }
         drawPanels(c);
         c.restore();
     }
