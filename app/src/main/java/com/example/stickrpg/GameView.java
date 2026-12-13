@@ -2618,47 +2618,22 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         fill(); pt.setShader(new LinearGradient(0, 0, 0, H, top, bot, Shader.TileMode.CLAMP)); col(0xFFFFFFFF, 255);
         c.drawRect(0, 0, W, H, pt); pt.setShader(null);
         boolean dark = Math.abs(b - 10) < 0.6f;
-        float sx = W * 0.82f, sy = 62;
-        glow(c, sx, sy, 120, dark ? 0xFF8A8AB0 : 0xFFFFE6A0, dark ? 70 : 90);
-        if (!dark) {
-            afill();
-            for (int i = 0; i < 6; i++) {
-                float an = 1.75f + i * 0.28f + sin(tick * 0.004f + i) * 0.05f, w = 0.05f + (i % 3) * 0.025f;
-                path.reset(); path.moveTo(sx, sy);
-                path.lineTo(sx + cos(an - w) * 700, sy + sin(an - w) * 700); path.lineTo(sx + cos(an + w) * 700, sy + sin(an + w) * 700); path.close();
-                acol(0xFFFFF4D0, 6); c.drawPath(path, ap);
-            }
-        }
-        fill(); col(dark ? 0xFFE8E8C8 : 0xFFFFF8E0, 255); c.drawCircle(sx, sy, dark ? 22 : 24, pt);
-        for (float[] cl : clouds) {
-            float x = ((cl[0] - camX * 0.15f) % (W + 300) + W + 300) % (W + 300) - 150, y = cl[1], k = cl[2];
-            col(dark ? 0xFF4A4A5A : 0xFFFFFFFF, 220);
-            c.drawOval(new RectF(x, y, x + 70 * k, y + 22 * k), pt);
-            c.drawOval(new RectF(x + 18 * k, y - 12 * k, x + 54 * k, y + 14 * k), pt);
-        }
         float hor = gy - 40 - camY * 0.3f;
-        col(dark ? 0xFF2A3A4A : b > 11.5f ? 0xFF2A7AAA : 0xFF4FA7DA, 255); c.drawRect(0, hor, W, H, pt);
-        stroke(1.5f); col(0xFFFFFFFF, 70);
-        pt.setShader(new LinearGradient(0, hor, 0, H, 0x00000000, 0x55001020, Shader.TileMode.CLAMP)); col(0xFFFFFFFF, 255); c.drawRect(0, hor, W, H, pt); pt.setShader(null);
-        glowE(c, sx, hor + 6, 160, 10, 0xFFFFF0C0, dark ? 30 : 120);
-        for (int i = 0; i < 14; i++) {
-            float xx = ((i * 137 + tick * 0.4f * (1 + i % 3) - camX * 0.3f) % (W + 40) + W + 40) % (W + 40) - 20, yy = hor + 4 + (i * 23 % 50);
-            float tw = 0.5f + 0.5f * sin(tick * 0.09f + i * 1.7f);
-            glowE(c, xx, yy, 10 * tw + 2, 2.5f, 0xFFFFFFFF, (int) (160 * tw));
+        // 먼 실루엣 두 겹 (플래시 게임식 단색 패럴랙스)
+        for (int L = 0; L < 2; L++) {
+            float par = L == 0 ? 0.1f : 0.2f, base = hor - (L == 0 ? 0 : 0);
+            fill(); col(lerpColor(bot, top, L == 0 ? 0.25f : 0.45f), 255);
+            path.reset(); path.moveTo(0, base + 2);
+            float off = camX * par;
+            for (float x = -40; x <= W + 40; x += 40) {
+                float wx = x + off, k = (float) Math.floor(wx / 40);
+                float hgt = (L == 0 ? 30 : 18) + ((k * 37 + L * 11) % 7 + 7) % 7 * (L == 0 ? 9 : 6);
+                path.lineTo(x - (wx - k * 40), base - hgt); path.lineTo(x - (wx - k * 40) + 40, base - hgt);
+            }
+            path.lineTo(W + 40, base + 2); path.close(); c.drawPath(path, pt);
         }
-        stroke(1.5f); col(0xFFFFFFFF, 70);
-        for (int i = 0; i < 6; i++) {
-            float yy = hor + 6 + i * 9, off = ((tick * (0.3f + i * 0.1f) - camX * (0.2f + i * 0.05f)) % 60 + 60) % 60;
-            for (float xx = -60 + off; xx < W; xx += 60) c.drawLine(xx, yy, xx + 18, yy, pt);
-        }
-        fill(); col(dark ? 0xFF3A3A4A : 0xFF8DBFD6, 255);
-        float off = camX * 0.25f;
-        for (int i = 0; i < 4; i++) {
-            float bx = i * 700 - off % 2800;
-            if (bx < -400) bx += 2800;
-            c.drawOval(new RectF(bx, hor - 18, bx + 260, hor + 10), pt);
-        }
-
+        fill(); col(dark ? 0xFF2A3A4A : b > 11.5f ? 0xFF2A7AAA : 0xFF4FA7DA, 255); c.drawRect(0, hor, W, H, pt);
+        col(dark ? 0xFF3A4A5A : 0xFF7CC0E6, 255); c.drawRect(0, hor, W, hor + 5, pt);
         c.save();
         c.translate(-camX, gy - camY);
         for (int i = 0; i < NI; i++) drawIsland(c, i);
@@ -2693,23 +2668,11 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         }
         if (ship) return;
         boolean sky = idx == 7;
-        fill(); pt.setShader(new LinearGradient(0, 0, 0, 150, DIRT[idx], lerpColor(DIRT[idx], 0xFF1A1008, 0.55f), Shader.TileMode.CLAMP));
-        col(0xFFFFFFFF, 255); c.drawRect(x0, 0, x1, H + 300, pt); pt.setShader(null);
-        col(lerpColor(GRASS[idx], 0xFF000000, 0.25f), 255); c.drawRect(x0, 4, x1, 11, pt);
-        col(GRASS[idx], 255); c.drawRect(x0, -2, x1, 7, pt);
-        col(0xFFFFFFFF, 70); c.drawRect(x0, -1, x1, 1.5f, pt);
+        fill(); col(DIRT[idx], 255); c.drawRect(x0, 0, x1, H + 300, pt);      // 단색 땅
+        col(GRASS[idx], 255); c.drawRect(x0, -2, x1, 5, pt);
         if (sky) { col(0xFFFFFFFF, 255); for (float x = x0; x < x1; x += 26) c.drawCircle(x + 13, 4, 15, pt); }
-        stroke(2.2f); col(INK, 255); c.drawLine(x0, -2, x1, -2, pt);
-        float s0 = Math.max(x0, camX - 20), s1 = Math.min(x1, camX + W + 20);
-        if (idx <= 3 || idx == 8) {
-            stroke(1.6f); col(0xFF2E6B2E, 140);
-            for (float x = s0 - (s0 % 23); x < s1; x += 23) { c.drawLine(x, -2, x - 2, -7, pt); c.drawLine(x + 3, -2, x + 4, -6, pt); }
-        }
-        fill(); col(0xFF000000, 25);
-        for (float x = s0 - (s0 % 61); x < s1; x += 61) { float yy = 24 + (Math.abs(x) % 40); c.drawOval(new RectF(x, yy, x + 14, yy + 6), pt); }
-        stroke(2.2f); col(INK, 255);
-        if (idx > 0) { c.drawLine(x0, -2, x0, H + 300, pt); drawDock(c, x0, -1); }
-        if (idx < NI - 1) { c.drawLine(x1, -2, x1, H + 300, pt); drawDock(c, x1, 1); }
+        if (idx > 0) drawDock(c, x0, -1);
+        if (idx < NI - 1) drawDock(c, x1, 1);
         sign(c, x0 + 20, idx);
     }
     private void sign(Canvas c, float sx, int idx) {
@@ -2747,7 +2710,6 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         fill(); col(0xFF8A5A2B, 255);
         float a = Math.min(x, x + dir * 46), b = Math.max(x, x + dir * 46);
         c.drawRect(a, -2, b, 4, pt);
-        stroke(1.6f); col(INK, 255); c.drawRect(a, -2, b, 4, pt);
         stroke(3); col(0xFF6B4423, 255);
         c.drawLine(x + dir * 40, 4, x + dir * 40, 30, pt); c.drawLine(x + dir * 18, 4, x + dir * 18, 30, pt);
     }
@@ -4064,59 +4026,51 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
     private void drawMinimap(Canvas c) {
         float mw = Math.min(340, W - 470), mx = W / 2 - mw / 2, my = 10;
         if (mw < 120) return;
-        glass(c, new RectF(mx - 8, my - 4, mx + mw + 8, my + 16), 8, 170);
+        stroke(1); col(0xFF333333, 255); c.drawLine(mx, my + 6, mx + mw, my + 6, pt);
         for (int i = 0; i < NI; i++) {
             float a = mx + islX0(i) / WORLD * mw, b = mx + islX1(i) / WORLD * mw;
-            fill(); col(i == lastIsland ? PGOLD : lv >= ISL_LV[i] ? 0xFF6FCF7A : 0xFF4A5468, 255); c.drawRoundRect(new RectF(a, my + 3, b, my + 9), 2, 2, pt);
+            fill(); col(i == lastIsland ? 0xFFE07000 : lv >= ISL_LV[i] ? 0xFF8A6A3A : 0xFFAAAAAA, 255); c.drawRect(a, my + 3, b, my + 9, pt);
         }
-        for (WFruit f : wfruits) glow(c, mx + f.x / WORLD * mw, my + 6, 7, RAR_COL[F_RAR[f.type]], 255);
-        if (boatX >= 0) { fill(); col(0xFFC08A4E, 255); c.drawRect(mx + boatX / WORLD * mw - 2, my + 9, mx + boatX / WORLD * mw + 2, my + 13, pt); }
+        for (WFruit f : wfruits) { fill(); col(RAR_COL[F_RAR[f.type]], 255); c.drawCircle(mx + f.x / WORLD * mw, my + 6, 3, pt); }
+        if (boatX >= 0) { fill(); col(0xFF6B4423, 255); c.drawRect(mx + boatX / WORLD * mw - 2, my + 9, mx + boatX / WORLD * mw + 2, my + 13, pt); }
         float pxm = mx + px / WORLD * mw;
-        glow(c, pxm, my + 6, 10, 0xFFFF5A4A, 255);
-        fill(); col(0xFFFFFFFF, 255); c.drawCircle(pxm, my + 6, 2.4f, pt);
+        fill(); col(0xFF111111, 255); c.drawCircle(pxm, my + 6, 3.5f, pt);
         int il = islAt(px);
-        pt.setTextAlign(Paint.Align.CENTER); pt.setTextSize(10);
-        outlineText(c, il >= 0 ? ISL[il] : "바다", W / 2, my + 30, 0xFFFFFFFF);
+        pt.setTextAlign(Paint.Align.CENTER); pt.setTextSize(11); col(0xFF222222, 255);
+        c.drawText(il >= 0 ? ISL[il] : "바다", W / 2, my + 28, pt);
     }
 
+    private void flatBar(Canvas c, float x, float y, float w, float h, float v, int color) {
+        fill(); col(0xFFFFFFFF, 255); c.drawRect(x, y, x + w, y + h, pt);
+        col(color, 255); c.drawRect(x, y, x + w * clamp(v, 0, 1), y + h, pt);
+        stroke(1); col(0xFF333333, 255); c.drawRect(x, y, x + w, y + h, pt);
+    }
     private void drawHud(Canvas c) {
-        // 레벨 배지
-        glow(c, 30, 32, 40, PGOLD, 70);
-        fill(); pt.setShader(new LinearGradient(0, 10, 0, 54, 0xFF2A3246, 0xFF0B0E15, Shader.TileMode.CLAMP)); col(0xFFFFFFFF, 255);
-        c.drawCircle(30, 32, 22, pt); pt.setShader(null);
-        stroke(2.5f); col(PGOLD, 255); c.drawCircle(30, 32, 22, pt);
-        stroke(1); col(PGOLD, 120); c.drawCircle(30, 32, 18, pt);
-        pt.setTextAlign(Paint.Align.CENTER);
-        fill(); col(PGOLD, 255); pt.setTextSize(8.5f); c.drawText("LV", 30, 23, pt);
-        col(0xFFFFFFFF, 255); pt.setTextSize(lv >= 1000 ? 12 : lv >= 100 ? 14 : 16); c.drawText("" + lv, 30, 41, pt);
-        slantBar(c, 56, 13, 176, 13, php / maxHp(), php / maxHp() < 0.3f ? 0xFFFF4A3A : 0xFF4FD86A);
-        slantBar(c, 56, 29, 152, 8, en / maxEn(), busoOn ? 0xFFA06AE8 : 0xFF3FA8FF);
-        slantBar(c, 56, 40, 132, 5, lv >= MAX_LV ? 1 : exp / (float) needExp(lv), PGOLD);
-        pt.setTextAlign(Paint.Align.LEFT); pt.setTextSize(9.5f);
-        outlineText(c, fmt((int) Math.ceil(php)) + " / " + fmt(maxHp()), 72, 23.5f, 0xFFFFFFFF);
-        glass(c, new RectF(56, 50, 76 + Math.max(60, fmt(beli).length() * 8f), 68), 9, 170);
-        fill(); col(PGOLD, 255); c.drawCircle(66, 59, 6, pt);
-        pt.setTextAlign(Paint.Align.CENTER); pt.setTextSize(8); col(0xFF3A2A08, 255); c.drawText("B", 66, 62, pt);
-        pt.setTextAlign(Paint.Align.LEFT); pt.setTextSize(11.5f); fill(); col(0xFFFFE9A8, 255); c.drawText(fmt(beli), 76, 63.5f, pt);
-        float qy = 76;
+        // 플래시 게임식: 단순한 글자 + 테두리 막대
+        pt.setTextAlign(Paint.Align.LEFT); pt.setTextSize(9); fill(); col(0xFF222222, 255);
+        c.drawText("Lv", 12, 24, pt); pt.setTextSize(18); c.drawText("" + lv, 26, 25, pt);
+        pt.setTextSize(9);
+        c.drawText("HP", 12, 40, pt); flatBar(c, 32, 32, 170, 9, php / maxHp(), php / maxHp() < 0.3f ? 0xFFE03020 : 0xFF00A000);
+        c.drawText("EN", 12, 53, pt); flatBar(c, 32, 46, 140, 7, en / maxEn(), busoOn ? 0xFF8A4AC8 : 0xFF2080E0);
+        c.drawText("EXP", 12, 64, pt); flatBar(c, 32, 58, 110, 5, lv >= MAX_LV ? 1 : exp / (float) needExp(lv), 0xFFE0B000);
+        pt.setTextSize(8); col(0xFF222222, 255); c.drawText(fmt((int) Math.ceil(php)) + " / " + fmt(maxHp()), 206, 40, pt);
+        pt.setTextSize(11); c.drawText(fmt(beli) + " B", 12, 80, pt);
+        float qy = 88;
         if (qTarget >= 0) {
-            glass(c, new RectF(10, qy, 210, qy + 36), 8, 185);
-            fill(); col(PGOLD, 255); c.drawRect(10, qy + 6, 13, qy + 30, pt);
             pt.setTextAlign(Paint.Align.LEFT);
-            pt.setTextSize(9); col(PGOLD, 255); c.drawText("QUEST", 20, qy + 13, pt);
-            pt.setTextSize(11.5f); col(0xFFFFFFFF, 255); c.drawText(EN[qTarget] + " 처치", 20, qy + 29, pt);
-            pt.setTextAlign(Paint.Align.RIGHT); col(qProg >= qNeed ? 0xFF6AFF8A : 0xFFFFE9A8, 255); c.drawText(qProg + " / " + qNeed, 202, qy + 29, pt);
+            pt.setTextSize(10.5f); fill(); col(0xFF222222, 255); c.drawText("퀘스트: " + EN[qTarget] + " 처치  " + qProg + "/" + qNeed, 12, qy + 12, pt);
+            qy += 16;
             qy += 42;
         }
         pt.setTextAlign(Paint.Align.LEFT); pt.setTextSize(10.5f);
-        if (hasObs && obsOn) { outlineText(c, "견문색  " + obsLeft + "/8", 14, qy + 12, 0xFF9FE6FF); qy += 16; }
-        if (buffT > 0) { outlineText(c, "아쥬르 플레임  " + (buffT / 60 + 1) + "s", 14, qy + 12, 0xFF6AC8FF); qy += 16; }
-        if (flyT > 0) { outlineText(c, "비행  " + (flyT / 60 + 1) + "s", 14, qy + 12, 0xFFFFE9A8); }
+        pt.setTextAlign(Paint.Align.LEFT); pt.setTextSize(10.5f); fill(); col(0xFF222222, 255);
+        if (hasObs && obsOn) { c.drawText("견문색  " + obsLeft + "/8", 12, qy + 12, pt); qy += 14; }
+        if (buffT > 0) { c.drawText("아쥬르 플레임  " + (buffT / 60 + 1) + "s", 12, qy + 12, pt); qy += 14; }
+        if (flyT > 0) { c.drawText("비행  " + (flyT / 60 + 1) + "s", 12, qy + 12, pt); }
         drawMinimap(c);
         float[] m = bp[B_MENU];
-        fill(); col(0xFF0B0E15, 200); c.drawCircle(m[0], m[1], m[2], pt);
-        stroke(2); col(PGOLD, 255); c.drawCircle(m[0], m[1], m[2], pt);
-        stroke(2.2f); col(0xFFFFFFFF, 255);
+        flatBtnBg(c, m[0], m[1], m[2] * 0.85f, false);
+        stroke(2.2f); col(0xFF333333, 255);
         for (int i = -1; i <= 1; i++) c.drawLine(m[0] - 8, m[1] + i * 5.5f, m[0] + 8, m[1] + i * 5.5f, pt);
         if (pts > 0) { glow(c, m[0] + 14, m[1] - 14, 12, 0xFFFF4A3A, 255); fill(); col(0xFFFF4A3A, 255); c.drawCircle(m[0] + 14, m[1] - 14, 5, pt); }
         if (toastT > 0) {
@@ -4125,20 +4079,17 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             pt.setTextAlign(Paint.Align.CENTER); pt.setTextSize(toastZ * pop);
             float tw = pt.measureText(toast);
             fill(); pt.setShader(new LinearGradient(W / 2 - tw / 2 - 60, 0, W / 2 + tw / 2 + 60, 0, 0x000B0E15, 0x000B0E15, Shader.TileMode.CLAMP)); pt.setShader(null);
-            col(0xFF0B0E15, (int) (130 * k)); c.drawRect(W / 2 - tw / 2 - 40, H * 0.3f - toastZ * 1.05f, W / 2 + tw / 2 + 40, H * 0.3f + toastZ * 0.4f, pt);
-            col(PGOLD, (int) (220 * k)); c.drawRect(W / 2 - tw / 2 - 40, H * 0.3f + toastZ * 0.4f, W / 2 + tw / 2 + 40, H * 0.3f + toastZ * 0.4f + 1.5f, pt);
-            stroke(4); col(INK, (int) (230 * k)); c.drawText(toast, W / 2, H * 0.3f, pt);
-            fill(); col(0xFFFFF2C8, (int) (255 * k)); c.drawText(toast, W / 2, H * 0.3f, pt);
+            stroke(3); col(0xFFFFFFFF, (int) (200 * k)); c.drawText(toast, W / 2, H * 0.3f, pt);
+            fill(); col(0xFF222222, (int) (255 * k)); c.drawText(toast, W / 2, H * 0.3f, pt);
         }
         if (state == DEAD) return;
         if (joyId >= 0) {
             float kx = joyBX + clamp(joyX - joyBX, -42, 42), ky = flyT > 0 ? joyBY + clamp(joyY - joyBY, -42, 42) : joyBY;
-            fill(); col(0xFF0B0E15, 90); c.drawCircle(joyBX, joyBY, 46, pt);
-            stroke(2); col(0xFFFFFFFF, 110); c.drawCircle(joyBX, joyBY, 46, pt);
-            glow(c, kx, ky, 34, 0xFFFFFFFF, 60);
-            fill(); col(0xFFFFFFFF, 200); c.drawCircle(kx, ky, 19, pt);
+            stroke(1.5f); col(0xFF555555, 160); c.drawCircle(joyBX, joyBY, 46, pt);
+            fill(); col(0xFFCCCCCC, 200); c.drawCircle(kx, ky, 19, pt);
+            stroke(1.5f); col(0xFF555555, 255); c.drawCircle(kx, ky, 19, pt);
         } else {
-            pt.setTextAlign(Paint.Align.CENTER); pt.setTextSize(10.5f); fill(); col(0xFFFFFFFF, 120);
+            pt.setTextAlign(Paint.Align.CENTER); pt.setTextSize(10.5f); fill(); col(0xFF000000, 90);
             c.drawText("‹  드래그로 이동  ›", 120, H - 30, pt);
         }
         int elem = slot == 2 ? F_ELEM[fruit] : slot == 0 ? STYLE_ELEM[style] : SWORD_ELEM[sword];
@@ -4155,7 +4106,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
                     !locked && cd[slot][k] > 0 ? cd[slot][k] / (float) d[2] : 0, locked, acc);
             if (!locked && cd[slot][k] > 0) {
                 float[] b = bp[k == 4 ? B_E : B_Z + k];
-                pt.setTextAlign(Paint.Align.CENTER); pt.setTextSize(12); outlineText(c, String.format("%.1f", cd[slot][k] / 60f), b[0], b[1] + 1, 0xFFFFFFFF);
+                pt.setTextAlign(Paint.Align.CENTER); pt.setTextSize(12); fill(); col(0xFFFFFFFF, 255); c.drawText(String.format("%.1f", cd[slot][k] / 60f), b[0], b[1] + 1, pt);
             }
         }
         if (hasBuso) drawBtn(c, B_BUSO, "무장", "", 0, false, busoOn ? 0xFFA06AE8 : 0xFF8A8A9A);
@@ -4165,44 +4116,45 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             float[] b = bp[B_S1 + i];
             boolean own = i == 0 || (i == 1 && ownSword()) || (i == 2 && fruit != 0);
             RectF r = new RectF(b[0] - 23, b[1] - 18, b[0] + 23, b[1] + 18);
-            if (slot == i) glowE(c, b[0], b[1], 40, 30, acc, 80);
-            glass(c, r, 7, slot == i ? 230 : 160);
-            stroke(slot == i ? 2.2f : 1f); col(slot == i ? acc : 0xFFFFFFFF, own ? (slot == i ? 255 : 90) : 40); c.drawRoundRect(r, 7, 7, pt);
+            fill(); pt.setShader(new LinearGradient(0, r.top, 0, r.bottom, 0xFFF4F4F4, 0xFFBDBDBD, Shader.TileMode.CLAMP)); col(0xFFFFFFFF, own ? 230 : 120); c.drawRoundRect(r, 5, 5, pt); pt.setShader(null);
+            stroke(slot == i ? 2.4f : 1.2f); col(slot == i ? 0xFF111111 : 0xFF777777, 255); c.drawRoundRect(r, 5, 5, pt);
             boolean fr = i == 2 && fruit != 0;
             if (fr) drawFruitIcon(c, b[0], b[1] - 4, 6f, fruit);
             pt.setTextAlign(Paint.Align.CENTER); pt.setTextSize(sl[i].length() > 4 ? 8 : 9.5f);
-            fill(); col(0xFFFFFFFF, own ? 255 : 80);
+            fill(); col(0xFF222222, own ? 255 : 90);
             c.drawText(sl[i], b[0], b[1] + (fr ? 12 : 4), pt);
-            pt.setTextSize(7.5f); col(PGOLD, own ? 255 : 80); c.drawText("" + (i + 1), r.left + 6, r.top + 9, pt);
+            pt.setTextSize(7.5f); col(0xFF666666, own ? 255 : 80); c.drawText("" + (i + 1), r.left + 6, r.top + 9, pt);
         }
         if (nearNpc >= 0) drawBtn(c, B_TALK, "대화", "", 0, false, PGOLD);
+    }
+    /** 플래시 게임 기본 버튼: 회색 그라데이션 + 진회색 테두리 */
+    private void flatBtnBg(Canvas c, float x, float y, float r, boolean down) {
+        RectF rr = new RectF(x - r, y - r, x + r, y + r);
+        fill(); pt.setShader(new LinearGradient(0, y - r, 0, y + r, down ? 0xFFB0B0B0 : 0xFFF6F6F6, down ? 0xFF8A8A8A : 0xFFB8B8B8, Shader.TileMode.CLAMP));
+        col(0xFFFFFFFF, 215); c.drawRoundRect(rr, r * 0.28f, r * 0.28f, pt); pt.setShader(null);
+        stroke(1.4f); col(0xFF555555, 255); c.drawRoundRect(rr, r * 0.28f, r * 0.28f, pt);
     }
     private void drawBtn(Canvas c, int b, String label, String sub, float cdv, boolean locked, int accent) {
         float x = bp[b][0], y = bp[b][1], r = bp[b][2];
         boolean down = held[b];
-        if (locked) accent = 0xFF6A6E7A;
-        boolean ready = !locked && cdv <= 0;
-        if (ready && b != B_JUMP && b != B_DASH) glow(c, x, y, r * 1.7f, accent, down ? 160 : 55);
-        fill(); pt.setShader(new LinearGradient(0, y - r, 0, y + r, down ? lerpColor(accent, 0xFF000000, 0.3f) : 0xFF262D3E, down ? lerpColor(accent, 0xFF000000, 0.6f) : 0xFF0A0D14, Shader.TileMode.CLAMP));
-        col(0xFFFFFFFF, locked ? 170 : 215); c.drawCircle(x, y, r, pt); pt.setShader(null);
-        stroke(b == B_ATK ? 3 : 2.2f); col(accent, ready ? 255 : 150); c.drawCircle(x, y, r, pt);
-        stroke(1); col(0xFFFFFFFF, 40); rf.left = x - r + 3; rf.top = y - r + 3; rf.right = x + r - 3; rf.bottom = y + r - 3; c.drawArc(rf, 200, 140, false, pt);
+        flatBtnBg(c, x, y, r * 0.9f, down);
+        if (!locked && accent != 0xFFFFFFFF) { fill(); col(accent, 255); c.drawRect(x - r * 0.9f + 3, y + r * 0.9f - 4, x + r * 0.9f - 3, y + r * 0.9f - 2, pt); }
         if (cdv > 0) {
-            fill(); col(0xFF000000, 150); c.drawArc(new RectF(x - r, y - r, x + r, y + r), -90, 360 * cdv, true, pt);
-            stroke(2.4f); col(accent, 255); c.drawArc(new RectF(x - r, y - r, x + r, y + r), -90 + 360 * cdv, 360 * (1 - cdv), false, pt);
+            float rr = r * 0.9f;
+            fill(); col(0xFF000000, 110); c.drawRect(x - rr, y - rr + 2 * rr * (1 - cdv), x + rr, y + rr, pt);
         }
         pt.setTextAlign(Paint.Align.CENTER);
         if (locked) {
-            stroke(2); col(0xFFB8BCC8, 255); c.drawArc(new RectF(x - 5, y - 11, x + 5, y - 1), 180, 180, false, pt);
-            fill(); col(0xFFB8BCC8, 255); c.drawRoundRect(new RectF(x - 7, y - 5, x + 7, y + 6), 2, 2, pt);
+            stroke(2); col(0xFF777777, 255); c.drawArc(new RectF(x - 5, y - 11, x + 5, y - 1), 180, 180, false, pt);
+            fill(); col(0xFF777777, 255); c.drawRoundRect(new RectF(x - 7, y - 5, x + 7, y + 6), 2, 2, pt);
         } else if (cdv <= 0) {
             boolean two = !sub.isEmpty();
             pt.setTextSize(label.length() > 1 ? (r > 30 ? 15 : 11) : (two ? 14 : 17));
-            fill(); col(accent == 0xFFFFFFFF || !two ? 0xFFFFFFFF : lerpColor(accent, 0xFFFFFFFF, 0.5f), 255); c.drawText(label, x, y + (two ? -2 : label.length() > 1 ? 5 : 6), pt);
+            fill(); col(0xFF222222, 255); c.drawText(label, x, y + (two ? -2 : label.length() > 1 ? 5 : 6), pt);
         }
         if (!sub.isEmpty()) {
             pt.setTextSize(sub.length() > 6 ? 6.5f : 7.5f);
-            fill(); col(locked ? 0xFFB8BCC8 : 0xFFFFFFFF, cdv > 0 ? 120 : 255); c.drawText(sub, x, y + (locked ? 16 : 11), pt);
+            fill(); col(locked ? 0xFF888888 : 0xFF333333, cdv > 0 ? 160 : 255); c.drawText(sub, x, y + (locked ? 16 : 11), pt);
         }
     }
 
