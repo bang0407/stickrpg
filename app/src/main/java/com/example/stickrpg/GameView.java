@@ -1186,24 +1186,19 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
                 astroke(4); acol(0xFFFFFFFF, al); rf.left = -30; rf.top = -14; rf.right = 30; rf.bottom = 14; c.drawArc(rf, -70, 140, false, ap);
                 astroke(1.6f); acol(0xFFBFE8FF, al); rf.left = -40; rf.top = -18; rf.right = 22; rf.bottom = 18; c.drawArc(rf, -60, 120, false, ap); break;
             }
-            case 43: {  // 마그마 이럽션: 반구 모양 용암 돔 (빨강 + 검은 얼룩)
+            case 43: {  // 마그마 이럽션: 반구 모양 용암 돔 (검은 바위 + 갈라진 틈 사이 빨간 용암)
                 float w = a.w / 2 * s, h = a.h * s, gy2 = a.h / 2, rise = Math.min(1, a.age / 8f), fade = Math.min(1, a.life / 12f);
                 int al2 = (int) (255 * fade);
-                glowE(c, 0, gy2 - h * 0.4f, w * 1.3f, h * 0.9f, MG, (int) (160 * fade));
+                glowE(c, 0, gy2 - h * 0.4f, w * 1.3f, h * 0.9f, 0xFFE01010, (int) (130 * fade));
                 c.save(); c.translate(0, gy2); c.scale(1, rise);
                 rf.left = -w; rf.top = -h; rf.right = w; rf.bottom = h;
-                fill(); col(MH, al2); c.drawArc(rf, 180, 180, true, pt);
-                fill(); col(MC, (int) (al2 * 0.85f));
-                for (int i = 0; i < 7; i++) {   // 검은 얼룩 무늬 (천천히 흐른다)
-                    float u = ((i * 0.37f + t * 0.004f) % 1f) * 1.8f - 0.9f, v = 0.2f + (i * 0.53f % 0.7f);
-                    float bx = u * w, by = -v * h * (float) Math.sqrt(Math.max(0, 1 - u * u));
-                    float bw2 = w * (0.1f + (i * 0.29f % 0.22f)), bh2 = h * (0.05f + (i * 0.17f % 0.12f));
-                    c.save(); c.rotate(-20 + i * 23 % 50, bx, by); c.drawOval(new RectF(bx - bw2, by - bh2, bx + bw2 * 0.7f, by + bh2), pt);
-                    c.drawOval(new RectF(bx + bw2 * 0.2f, by - bh2 * 0.4f, bx + bw2 * 1.3f, by + bh2 * 0.5f), pt); c.restore();
-                }
-                astroke(2); acol(0xFFFF7A6A, (int) (al2 * 0.6f)); rf.left = -w * 0.8f; rf.top = -h * 0.85f; rf.right = w * 0.6f; rf.bottom = h * 0.6f; c.drawArc(rf, 200, 60, false, ap);
+                fill(); col(0xFF120A0A, al2); c.drawArc(rf, 180, 180, true, pt);
+                c.save(); path.reset(); path.addRect(-w, -h, w, 0, Path.Direction.CW); c.clipPath(path);
+                boolean ov = magV2; magV2 = true; magmaCracks(c, 0, -h * 0.35f, w * 1.05f, h * 0.75f, a.x * 0.013f); magmaCracks(c, -w * 0.4f, -h * 0.2f, w * 0.6f, h * 0.5f, a.x * 0.021f); magV2 = ov;
                 c.restore();
-                if (a.age % 3 == 0) addFx(F_DRIP, a.x + rnd(-w, w) * 0.6f, a.y - h * 0.5f, rnd(-2, 2), rnd(-5, -2), 40, rnd(3, 6), MP);
+                astroke(1.5f); acol(0xFF5A3A3A, (int) (al2 * 0.6f)); rf.left = -w * 0.8f; rf.top = -h * 0.85f; rf.right = w * 0.6f; rf.bottom = h * 0.6f; c.drawArc(rf, 200, 60, false, ap);
+                c.restore();
+                if (a.age % 3 == 0) addFx(F_DRIP, a.x + rnd(-w, w) * 0.6f, a.y - h * 0.5f, rnd(-2, 2), rnd(-5, -2), 40, rnd(3, 6), 0xFFE01010);
                 break;
             }
             case 42: {  // 지옥 불기둥
@@ -3958,8 +3953,35 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
     // ================= 렌더: 고유 스킬 그림 =================
     // 마그마 팔레트: 기본 = 주홍 용암 / 각성 = 새빨간 용암에 검은 얼룩
     private int MG = 0xFFE0300E, MC = 0xFF1E1412, MH = 0xFFFF6A1E, MD = 0xFFB01A0A, MK = 0xFFFF9A3A, MP = 0xFFD8300E;
+    private boolean magV2;
+    /** 각성 마그마: 검은 바위 위로 쩍쩍 갈라진 틈, 그 사이로 새빨간 용암이 빛난다 */
+    private void magmaCracks(Canvas c, float cx, float cy, float rx, float ry, float seed) {
+        if (!magV2) return;
+        long sd = (long) (seed * 7919) + 12345;
+        float flick = 0.8f + 0.2f * sin(tick * 0.25f + seed);
+        for (int L = 0; L < 2; L++) {
+            if (L == 0) astroke(Math.max(2.5f, rx * 0.12f)); else astroke(Math.max(1f, rx * 0.04f));
+            acol(L == 0 ? 0xFFE01010 : 0xFFFF6A4A, (int) ((L == 0 ? 150 : 255) * flick));
+            long q = sd;
+            for (int b = 0; b < 5; b++) {        // 갈래 5개, 중심 근처에서 바깥으로 지그재그
+                q = q * 6364136223846793005L + 1442695040888963407L;
+                float an = (q >>> 33) % 628 / 100f, r0 = rx * 0.1f;
+                float x = cx + cos(an) * r0, y = cy + sin(an) * r0 * ry / rx;
+                path.reset(); path.moveTo(x, y);
+                for (int j = 0; j < 4; j++) {
+                    q = q * 6364136223846793005L + 1442695040888963407L;
+                    float ja = an + (((q >>> 35) % 100) / 100f - 0.5f) * 1.2f, st = rx * 0.22f;
+                    x += cos(ja) * st; y += sin(ja) * st * ry / rx;
+                    if ((x - cx) * (x - cx) / (rx * rx) + (y - cy) * (y - cy) / (ry * ry) > 0.85f) break;
+                    path.lineTo(x, y);
+                }
+                c.drawPath(path, ap);
+            }
+        }
+    }
     private void magmaPal(boolean v2) {
-        if (v2) { MG = 0xFFFF1010; MC = 0xFF160404; MH = 0xFFFF2416; MD = 0xFFE00A0A; MK = 0xFFFF5A4A; MP = 0xFFFF1A12; }
+        magV2 = v2;
+        if (v2) { MG = 0xFFE01010; MC = 0xFF0E0808; MH = 0xFF221614; MD = 0xFF120A0A; MK = 0xFFFF2A1A; MP = 0xFF1A1010; }
         else { MG = 0xFFE0300E; MC = 0xFF1E1412; MH = 0xFFFF6A1E; MD = 0xFFB01A0A; MK = 0xFFFF9A3A; MP = 0xFFD8300E; }
     }
     private void magmaBlob(Canvas c, float x, float y, float rx, float ry, float seed, float t) {
@@ -3974,6 +3996,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         }
         path.close();
         fill(); col(MC, 255); c.drawPath(path, pt);
+        if (magV2) { glowE(c, x, y, rx * 1.2f, ry * 1.2f, 0xFFE01010, 70); magmaCracks(c, x, y, rx, ry, seed + 1); stroke(2); col(0xFF060303, 255); c.drawPath(path, pt); return; }
         // 안쪽 용암
         c.save(); c.translate(x, y); c.scale(0.78f, 0.72f); c.translate(-x, -y - ry * 0.05f);
         pt.setShader(new LinearGradient(0, y - ry, 0, y + ry, MH, MD, Shader.TileMode.CLAMP));
@@ -4031,6 +4054,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
                 col(0xFFFFFFFF, (int) (255 * k)); c.drawPath(path, pt); pt.setShader(null); c.restore();
                 fill(); col(MC, (int) (220 * k));
                 for (int i = 0; i < (int) (a.w / 40); i++) { float xx = a.x - hw + 20 + i * 40 + sin(t * 0.02f + i) * 8; c.drawOval(new RectF(xx - 9, gy - 7, xx + 9, gy - 3), pt); }
+                magmaCracks(c, a.x, gy - 5, hw * 0.9f, 7, a.x * 0.017f);
                 for (int i = 0; i < 3; i++) {
                     float ph = (t * 0.06f + i * 0.37f) % 1, xx = a.x - hw * 0.8f + ((i * 97 + (int) (t / 17) * 31) % 100) / 100f * a.w * 0.8f;
                     stroke(1.4f); col(0xFFFFD27A, (int) (220 * (1 - ph) * k)); c.drawCircle(xx, gy - 8 - ph * 6, 2 + ph * 4, pt);
@@ -4049,6 +4073,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
                 for (int i = 0; i < 3; i++) c.drawLine(a.x + a.face * 6 * s, a.y - 8 * s + i * 9 * s, a.x + a.face * 14 * s, a.y - 8 * s + i * 9 * s, pt);
                 // 뒤로 늘어지는 마그마 꼬리
                 for (int i = 1; i <= 4; i++) magmaBlob(c, a.x - a.face * (18 + i * 12) * s, a.y + i * 2, (10 - i * 1.6f) * s, (8 - i * 1.2f) * s, i, t);
+                magmaCracks(c, a.x, a.y, 20 * s, 18 * s, a.x * 0.01f);
                 stroke(2.2f); col(0xFF1A0402, 255); fistPath(a.x, a.y, a.face, s); c.drawPath(path, pt);
                 break;
             }
