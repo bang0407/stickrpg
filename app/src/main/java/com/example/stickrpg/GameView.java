@@ -3068,6 +3068,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
     }
 
     // ================= 렌더: 캐릭터 =================
+    private boolean magmaSkin;     // 마그마 각성: 몸이 굳은 용암 + 갈라진 틈에서 용암이 빛남, 오니 가면
     private void drawStick(Canvas c, float x, float y, float s, int f, int color, float[] p, int hat, int weapon,
                            boolean grounded, float rot, float alpha, int tint, boolean haki) {
         int a = (int) (clamp(alpha, 0, 1) * 255);
@@ -3083,7 +3084,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         float nx = hx + sin(lean) * 25, ny = hy - cos(lean) * 25;
         float hdx = nx + sin(lean) * 9.5f, hdy = ny - cos(lean) * 9.5f;
         float shx = lerp(hx, nx, 0.88f), shy = lerp(hy, ny, 0.88f);
-        int body = tint != 0 ? tint : color;
+        int body = tint != 0 ? tint : magmaSkin ? 0xFF2A1612 : color;
         int armC = haki ? 0xFF2A0F3A : body;
 
         if (hat == 6 || hat == 13 || hat == 17) {
@@ -3103,17 +3104,29 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             path.moveTo(hx, hy); path.lineTo(kn[0], kn[1]); path.lineTo(ft[0], ft[1]);
         }
         c.drawPath(path, pt);
-        stroke(haki ? 2.8f : 2.1f); col(armC, a);
+        if (magmaSkin) { astroke(1); acol(0xFFFF5A1E, (int) (a * (0.7f + 0.3f * sin(tick * 0.3f)))); c.drawPath(path, ap); }
+        stroke(haki ? 2.8f : magmaSkin ? 3.2f : 2.1f); col(armC, a);
         path.reset(); path.moveTo(shx, shy); path.lineTo(be[0], be[1]); path.lineTo(bh[0], bh[1]);
         c.drawPath(path, pt);
-        stroke(2.1f); col(body, a);
+        if (magmaSkin) { astroke(1.4f); acol(0xFFFF6A1E, a); c.drawPath(path, ap); }
+        stroke(magmaSkin ? 2.8f : 2.1f); col(body, a);
         c.drawLine(hx, hy, nx, ny, pt);
+        if (magmaSkin) { astroke(1.2f); acol(0xFFFF5A1E, a); c.drawLine(hx, hy, nx, ny, ap); }
         fill(); col(body, a); c.drawCircle(hdx + sin(lean) * 1.2f, hdy - 1, 9.6f, pt);
-        drawHat(c, hat, hdx, hdy, a);
+        if (magmaSkin) {   // 오니 가면 (마그마 각성 재료)
+            float mx = hdx + sin(lean) * 1.2f + 3, my = hdy - 1;
+            fill(); col(0xFFB8201A, a); c.drawOval(new RectF(mx - 5, my - 7, mx + 8, my + 7), pt);
+            col(0xFFE8E0D0, a); path.reset(); path.moveTo(mx - 3, my - 6); path.lineTo(mx - 6, my - 15); path.lineTo(mx, my - 7); path.close(); c.drawPath(path, pt);
+            path.reset(); path.moveTo(mx + 3, my - 7); path.lineTo(mx + 5, my - 16); path.lineTo(mx + 7, my - 6); path.close(); c.drawPath(path, pt);
+            glow(c, mx + 4, my - 2, 5, 0xFFFFC04A, 255); fill(); col(0xFFFFF0A0, a); c.drawCircle(mx + 4, my - 2, 1.4f, pt);
+            col(0xFF1A0A08, a); c.drawRect(mx - 1, my + 3, mx + 7, my + 4.5f, pt);
+        }
+        drawHat(c, magmaSkin ? 0 : hat, hdx, hdy, a);
         float[] fe = seg(shx, shy, p[FUA], 11), fh = seg(fe[0], fe[1], p[FFA], 11);
-        stroke(haki ? 2.8f : 2.1f); col(armC, a);
+        stroke(haki ? 2.8f : magmaSkin ? 3.2f : 2.1f); col(armC, a);
         path.reset(); path.moveTo(shx, shy); path.lineTo(fe[0], fe[1]); path.lineTo(fh[0], fh[1]);
         c.drawPath(path, pt);
+        if (magmaSkin) { astroke(1.4f); acol(0xFFFF6A1E, a); c.drawPath(path, ap); glow(c, fh[0], fh[1], 9, 0xFFE0300E, 220); fill(); col(0xFFD8300E, a); c.drawCircle(fh[0], fh[1], 3.4f, pt); }
         if (haki) { stroke(0.9f); col(0xFFB78AE0, (int) (a * 0.8f)); c.drawLine(fe[0], fe[1], fh[0], fh[1], pt); }
         pt.setStrokeJoin(Paint.Join.ROUND); pt.setStrokeCap(Paint.Cap.ROUND);
         drawWeapon(c, weapon, fh[0], fh[1], p[WA], a);
@@ -5497,8 +5510,15 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             drawFlyRide(c, true);
             if (dodgeT > 0) glowE(c, px, py - 36, 30, 44, 0xFF9FE6FF, 120);
             boolean lightBody = flyT > 0 && flyElem == 6;   // 빛 비행: 몸 자체가 빛이 된다
+            magmaSkin = fruit == 7 && awakened() && morph == 0 && state != DEAD;
+            if (magmaSkin) {
+                glowE(c, px, py - 34, 34, 46, 0xFFE0300E, 90 + (int) (30 * sin(tick * 0.12f)));
+                if (tick % 6 == 0) addFx(F_DRIP, px + rnd(-10, 10), py - rnd(20, 50), pvx * 0.2f, 0.5f, 60, rnd(2.5f, 4), 0xFFD8300E);
+                if (tick % 5 == 0) addFx(F_SMOKE, px + rnd(-6, 6), py - rnd(40, 62), rnd(-0.4f, 0.4f), -0.8f, 40, rnd(5, 8), 0xFF2A2020);
+            }
             if (!lightBody) drawStick(c, px, py, 1, pface, INK, pose, 1, wep, pOnG && flyT <= 0, state == DEAD ? 1.5f : 0, pa,
                     impactT > 3 ? 0xFFF8F4EC : dodgeT > 8 ? 0xFF9FE6FF : 0, busoOn);
+            magmaSkin = false;
             drawFlyRide(c, false);
         }
         if (barrierT > 0) glowE(c, px, py - 40, 60, 60, 0xFFFF7A1A, 60);
