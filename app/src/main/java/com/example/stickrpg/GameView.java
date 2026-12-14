@@ -216,6 +216,24 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             {"데빌먼트 풀", "몬스트러스 블랙홀", "크루얼 다크 토네이도", "다크 디멘션 볼", "다크 포레이"},
             {"프레셔", "메테오라이트", "그래비티 락", "메테오 레인", "루이나"}};
     private static int awIdx(int f) { for (int i = 0; i < AW_FRUITS.length; i++) if (AW_FRUITS[i] == f) return i; return -1; }
+    // 킹 레거시에서 각성 가능한 나머지 열매: 폭탄 얼음 마그마 번개 눈 지진 독 러브 부처 컨트롤 도우 피닉스
+    private static final int[] AW2_FRUITS = {2, 5, 7, 8, 12, 13, 17, 22, 28, 29, 39, 42};
+    private static final String[][] AW2_NAME = {
+            {"미니 봄", "봄 스로우", "익스플로전", "카오스 익스플로전", "봄 대시"},
+            {"킹 글레이시어", "아이스 샤드", "아이스 이럽션", "보티누스", "아비스"},
+            {"프레시피테이트", "옥팅겐티 펀치", "마그마 이럽션", "어나일레이트", "그리펨"},
+            {"스톰 샷", "스톰스 디스차지", "페럴 블리츠", "아크 저지먼트", "아크 스텝"},
+            {"프로스트플레이크", "블리자드 발레", "프로스트 카드플레이", "블리자드 존", "윈터 윙"},
+            {"디바우어 스매시", "바이올런트 크런치", "풀미네이트", "벨리저런스 쓰나미", "퀴버 더 월드"},
+            {"멀티플라잉 샷", "히드라 데버스테이션", "히드라 어설트", "데몬 폼", ""},
+            {"레킹 본드", "래비징 본드니스", "큐피드 애로우스톰", "큐피드 사이클론", ""},
+            {"자이언트 트랜스폼", "디바인 임프린트", "헤븐리 샷", "셀레스티얼 빔", ""},
+            {"존 컨트롤", "스톤크래프트", "일렉트로하트", "태스크 필러", "퓨전 컷"},
+            {"바운시 피스트", "미사일 도우", "글루티너스 바인드", "스티키 어설트", "스파이크 스파이럴"},
+            {"파이로 샷", "오라 힐", "버닝 스파이럴", "트랜스폼", ""}};
+    private static int aw2Idx(int f) { for (int i = 0; i < AW2_FRUITS.length; i++) if (AW2_FRUITS[i] == f) return i; return -1; }
+    private static boolean canAwaken(int f) { return awIdx(f) >= 0 || aw2Idx(f) >= 0; }
+    private static String awName(int f, int k) { int i = awIdx(f); if (i >= 0) return AWS_NAME[i][k]; i = aw2Idx(f); return i >= 0 ? AW2_NAME[i][k] : ""; }
     private static final String[][] FS_NAME = {{"", "", "", "", ""},
             {"스핀", "", "", "", ""}, {"샷", "펀치", "트리플", "익스플로전", "봄 대시"}, {"화이트 아웃", "화이트 스네이크", "화이트 플로어", "화이트 히드라", ""},
             {"샌드 불릿", "샌드 스파이크", "퀵샌드", "샌드 스톰", "샌드 플라이"}, {"아이스 피전", "아이스 배라지", "아이스 이럽션", "보티누스", "아비스"},
@@ -297,7 +315,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
     private int qTarget = -1, qNeed, qProg, qExp, qBeli;
     private boolean hasBuso, hasObs, hasSoru;
     // 변신·각성·열매 가방·스트림
-    private int morph, morphAnim, biteT, streamT, streamSid, streamEl, castSid, dodgeT, dodgeDir, awk, diveT;
+    private int morph, morphAnim, biteT, streamT, streamSid, streamEl, castSid, dodgeT, dodgeDir, diveT; private long awk;
     private float streamDmg, diveDmg;
     private final int[] bag = new int[NF + 1];
     private final float[] ltx = new float[22], lty = new float[22];
@@ -510,7 +528,9 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
 
     private int curSid(int k) {
         if (morph >= 19) return 6000 + morph * 10 + k;
-        if (morph == 0 && fruit >= 19) return 5000 + fruit * 10 + k;
+        int base = fruit >= 19 ? 5000 + fruit * 10 + k : fruit * 10 + k;
+        if (morph == 0 && awakened2()) return 8000 + base;          // 새 각성: 기본 기술 + 각성 효과
+        if (morph == 0 && fruit >= 19) return base;
         return morph > 0 ? 200 + morph * 10 + k : awakened() ? 400 + fruit * 10 + k : fruit * 10 + k;
     }
 
@@ -530,8 +550,10 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             }
         }
         // 지속 발사형(스트림)
+        int aw = sid >= 8000 ? 1 : 0; if (aw == 1) sid -= 8000;
         int st = sid == 103 ? 70 : sid == 492 ? 70 : sid == 154 ? 90 : sid == 354 ? 110 : sid == 364 ? 60 : sid == 171 || sid == 371 ? 50 : sid == 120 ? 40 : 0;
         if (st > 0) {
+            if (aw == 1) { st += st / 2; awakenFx(fruit, k); }
             streamT = st; streamSid = sid; streamDmg = dmg; streamEl = el;
             if (sid == 154 || sid == 354 || sid == 120) {        // 브레스: 입에서 뿜는 불길 원뿔
                 boolean big = sid == 354;
@@ -547,8 +569,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             }
             return;
         }
-        boolean big = k >= 3 || (sid >= 400 && sid < 1000);
-        castSid = sid;
+        boolean big = k >= 3 || (sid >= 400 && sid < 1000) || aw == 1;
+        castSid = aw == 1 ? sid + 8000 : sid;
         startCast(d[0], el, dmg, big ? 30 : k >= 2 ? 24 : 16, big ? 12 : k >= 2 ? 10 : 7);
     }
 
@@ -637,6 +659,48 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
                 if (streamT % 2 == 0) addFx(F_PUFF, hx + pface * rnd(40, 140), hy + rnd(-16, 16), pface * 1.5f, 0, 26, rnd(8, 14), 0xFFEAF6FF);
                 break;
             }
+        }
+    }
+
+    // ================= 새 각성 (12종) =================
+    private void awakenFx(int f, int k) {
+        int c = ECOL[F_ELEM[f]];
+        addFx(F_LINES, px, py - 40, 0, 0, 12, 110, c); addFx(F_FLARE, px, py - 40, 0, 0, 12, 70, c);
+        for (int i = 0; i < 8; i++) addFx(F_SPARK, px + rnd(-20, 20), py - rnd(10, 70), rnd(-2, 2), rnd(-4, -1), 14, 0, i % 2 == 0 ? c : 0xFFFFFFFF);
+    }
+    private void awakenCast(int f, int k, int el, float dmg) {
+        awakenFx(f, k);
+        float tx = targetX(180), gy = gyAt(tx), hx = px + pface * 28, hy = py - 38;
+        switch (f) {
+            case 2:  // 폭탄: 주변에 연쇄 소형 폭발
+                for (int i = 0; i < 4; i++) timer(tx + rnd(-90, 90), gy - rnd(10, 60), 8 + i * 7, dmg / 4f, 8, 1, 0.8f); break;
+            case 5:  // 얼음: 빙결 가시 줄
+                for (int i = 0; i < 5; i++) spike(px + pface * (60 + i * 50), 4 + i * 3, dmg / 3f, 2, 1.2f + i * 0.08f); break;
+            case 7: { // 마그마: 용암 웅덩이
+                Atk p = zone(tx, gy - 8, 140, 26, dmg / 5f, 41, 220, 18, 7); p.p2 = 120; break; }
+            case 8: { // 번개: 가까운 적 셋에게 연쇄 번개
+                int n = 0;
+                for (Enemy e : enemies) { if (e.dead || Math.abs(e.x - px) > 420 || n >= 3) continue; bolt(px, py - 60, e.x, e.y - 40, 2); timer(e.x, e.y - 40, 4 + n * 4, dmg / 3f, 3, 1, 0.8f); n++; }
+                flashT = 2; break; }
+            case 12: { // 눈: 눈보라 장판(빙결)
+                Atk a = zone(tx, gy - 40, 200, 90, dmg / 6f, 59, 150, 20, 14); a.col = 0xFFE8F4FF; a.stun = 30; break; }
+            case 13: // 지진: 앞쪽 땅이 연달아 터진다
+                for (int i = 0; i < 4; i++) timer(px + pface * (90 + i * 80), gyAt(px + pface * (90 + i * 80)) - 10, 6 + i * 5, dmg / 3f, 15, 1, 1.1f);
+                shake = Math.max(shake, 14); break;
+            case 17: { // 독: 독 늪
+                Atk p = zone(tx, gy - 8, 160, 26, dmg / 6f, 66, 220, 18, 17); p.p2 = 120; break; }
+            case 22: // 러브: 추적 하트
+                for (int i = 0; i < 3; i++) { Atk a = sh(hx, hy - 10, pface * rnd(5, 8), rnd(-3, -1), 24, 22, dmg / 4f, 4, 0.9f, 90, 21); a.home = true; a.delay = 6 + i * 4; a.stun = 50; } break;
+            case 28: { // 부처: 하늘에서 황금 손바닥
+                Atk a = sh(tx, py - 420, 0, 18, 110, 130, dmg / 2f, 11, 2.4f, 60, 25); a.rot = 1.57f; a.land = 3; a.pierce = true; break; }
+            case 29: { // 컨트롤: 룸 전개 + 절단
+                if (roomT <= 0) { Atk r = shZone(px, py - 60, 380, 220, 0, 12, 1, 150, 99, 26); r.follow = true; r.ox = 0; r.oy = -60; roomT = 150; }
+                Atk h = hitbox(120, -40, 240, 90, dmg / 3f, 1); h.stun = 30; Fx s1 = addSlash(px + pface * 120, py - 40, 0.1f, 160, ECOL[26]); s1.face = pface; break; }
+            case 39: // 도우: 도우 주먹 연타
+                for (int i = 0; i < 4; i++) { Atk a = sh(hx, hy + rnd(-20, 20), pface * 15, 0, 34, 28, dmg / 5f, 26, 0.9f, 24, 30); a.delay = 4 + i * 4; } break;
+            case 42: // 피닉스: 푸른 불꽃탄 + 소량 회복
+                for (int i = 0; i < 3; i++) { Atk a = sh(hx, hy + (i - 1) * 16, pface * 12, (i - 1) * 0.8f, 40, 30, dmg / 4f, 32, 1.1f, 60, 33); a.delay = i * 3; }
+                php = Math.min(maxHp(), php + maxHp() * 0.04f); break;
         }
     }
 
@@ -1131,6 +1195,12 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
     }
     private void glowFxAt(float x, float y) { if (tick % 3 == 0) addFx(F_FLARE, x, y, 0, 0, 6, 34, 0xFF5AD8FF); }
     private void fruitCast(int sid, int el, float dmg) {
+        if (sid >= 8000) {                       // 새 각성: 기본 기술을 강화해서 쓰고, 열매별 각성 효과를 얹는다
+            int bs = sid - 8000;
+            fruitCast(bs, el, dmg);
+            awakenCast(fruit, bs % 10, el, dmg);
+            return;
+        }
         if (sid >= 5000) { newFruitCast(sid, el, dmg); return; }
         float hx = px + pface * 28, hy = py - 38;
         if (morph > 0) { hx = mouthX(); hy = mouthY(); }
@@ -1652,7 +1722,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         spawnIsl = sp.getInt("spi", 0); lastIsland = sp.getInt("isl", 0);
         qTarget = sp.getInt("qt", -1); qNeed = sp.getInt("qn", 0); qProg = sp.getInt("qp", 0); qExp = sp.getInt("qx", 0); qBeli = sp.getInt("qb", 0);
         split(sp.getString("mf", ""), mFruit); split(sp.getString("ms", ""), mSword); split(sp.getString("mst", ""), mStyle);
-        split(sp.getString("bag", ""), bag); awk = sp.getInt("awk", 0);
+        split(sp.getString("bag", ""), bag); awk = sp.contains("awkL") ? sp.getLong("awkL", 0) : sp.getInt("awk", 0);
         if (fruit > NF) fruit = 0;
     }
     public void save() {
@@ -1664,7 +1734,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
                 .putInt("spi", spawnIsl).putInt("isl", lastIsland)
                 .putInt("qt", qTarget).putInt("qn", qNeed).putInt("qp", qProg).putInt("qx", qExp).putInt("qb", qBeli)
                 .putString("mf", join(mFruit)).putString("ms", join(mSword)).putString("mst", join(mStyle))
-                .putString("bag", join(bag)).putInt("awk", awk).apply();
+                .putString("bag", join(bag)).putLong("awkL", awk).apply();
     }
     private void resetSave() {
         lv = 1; exp = 0; beli = 0; pts = 0; sMel = sDef = sSwd = sFru = 0; fruit = 0; swordOwn = 0; sword = 0; styleOwn = 1; style = 0;
@@ -1675,7 +1745,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         save();
     }
     private int maxHp() { return 100 + sDef * 15 + lv * 4; }
-    private boolean awakened() { return fruit > 0 && (awk & (1 << fruit)) != 0 && awIdx(fruit) >= 0; }
+    private boolean awakened() { return fruit > 0 && (awk & (1L << fruit)) != 0 && canAwaken(fruit); }
+    private boolean awakened2() { return awakened() && aw2Idx(fruit) >= 0; }
     private float maxEn() { return 100 + lv * 0.5f; }
     private static int needExp(int l) { return 40 + l * 8; }
     private float busoMul() { return busoOn ? 1.3f : 1f; }
@@ -2092,14 +2163,15 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         if (slot == 0) return ST[style][k];
         if (slot == 1) return SW_SK[sword][k];
         if (morph > 0) return morph >= 19 ? MS2[zIdx(morph)][k] : MS[morph - F_DRAGON][k];
-        if (awakened()) return AWS[awIdx(fruit)][k];
+        if (awakened2() && morph == 0) { int[] b = fruit >= 19 ? FS[fruit][k] : FS[fruit][k]; return b[0] == P_NONE ? b : new int[]{b[0], b[1] * 3 / 2, b[2] * 4 / 5, b[3]}; }
+        if (awakened() && awIdx(fruit) >= 0) return AWS[awIdx(fruit)][k];
         return FS[fruit][k];
     }
     private String skillName(int k) {
         if (slot == 0) return ST_NAME[style][k];
         if (slot == 1) return k < 2 ? SW_NAME[sword][k] : "";
         if (morph > 0) return morph >= 19 ? MS2_NAME[zIdx(morph)][k] : MS_NAME[morph - F_DRAGON][k];
-        if (awakened()) return AWS_NAME[awIdx(fruit)][k];
+        if (awakened() && morph == 0) { String n = awName(fruit, k); if (!n.isEmpty()) return n; }
         return FS_NAME[fruit][k];
     }
     private String skillKey(int k) { return slot == 2 && morph == 0 ? fKeys(fruit).substring(k, k + 1) : "ZXCVE".substring(k, k + 1); }
@@ -2575,7 +2647,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         e.dead = true; e.dt = 0; e.vx = dir * 5; e.vy = e.type == SEA_T ? 0 : -6; e.freeze = 0; e.burn = 0;
         boolean boss = isBoss(e.type) || e.type == SEA_T;
         if (e.clone) {
-            awk |= 1 << e.cf; save();
+            awk |= 1L << e.cf; save();
             showToast(FRUIT[e.cf] + " 각성 완료! 새 기술을 쓸 수 있어요", 18);
             impactT = 14; impactC = ECOL[F_ELEM[e.cf]]; zoom = 1.12f; flashT = 3;
             return;
@@ -4931,7 +5003,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
 
     // ================= 각성 =================
     private static final int AWAKE_LV = 2000, AWAKE_COST = 10000000, AWAKE_COPIES = 2;
-    private boolean canTrial() { return awIdx(fruit) >= 0 && !awakened() && lv >= AWAKE_LV && beli >= AWAKE_COST && bag[fruit] >= AWAKE_COPIES && !trialOn(); }
+    private boolean canTrial() { return canAwaken(fruit) && !awakened() && lv >= AWAKE_LV && beli >= AWAKE_COST && bag[fruit] >= AWAKE_COPIES && !trialOn(); }
     private boolean trialOn() { for (Enemy e : enemies) if (e.clone && !e.dead) return true; return false; }
     private void startTrial() {
         if (!canTrial()) return;
@@ -5037,7 +5109,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             case 3040: for (Enemy e : enemies) if (!e.dead && Math.abs(e.x - px) < 700) killEnemy(e, e.x > px ? 1 : -1); break;
             case 3041: fruitSpawnT = 1; break;
             case 3042: rollMarket(); showToast("암시장 재고 갱신", 16); break;
-            case 3044: if (awIdx(fruit) >= 0) { awk ^= 1 << fruit; showToast(awakened() ? "각성 켜짐" : "각성 꺼짐", 16); } else showToast("이 열매는 각성이 없어요", 16); break;
+            case 3044: if (canAwaken(fruit)) { awk ^= 1L << fruit; showToast(awakened() ? "각성 켜짐" : "각성 꺼짐", 16); } else showToast("이 열매는 각성이 없어요", 16); break;
             case 3043: resetSave(); respawnPlayer(); menu = M_NONE; showToast(ISL[0], 30); break;
             case 3300: case 3301: adminPage = a - 3300; return;
             default:
@@ -5348,13 +5420,13 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             }
             case K_AWAKE: {
                 c.drawText("열매의 진짜 힘을 깨워 드릴게요. 대신 자신의 그림자를 이겨야 해요.", lx, y + 22, pt);
-                c.drawText("각성할 수 있는 열매: 불꽃 · 빛 · 어둠 · 중력", lx, y + 42, pt);
-                String st = fruit == 0 ? "먼저 열매를 먹고 오세요." : awIdx(fruit) < 0 ? FRUIT[fruit] + "은(는) 각성할 수 없어요."
+                pt.setTextSize(10); c.drawText("각성 가능: 폭탄 얼음 어둠 마그마 번개 불꽃 빛 눈 지진 중력 독 러브 부처 컨트롤 도우 피닉스", lx, y + 42, pt); pt.setTextSize(11.5f);
+                String st = fruit == 0 ? "먼저 열매를 먹고 오세요." : !canAwaken(fruit) ? FRUIT[fruit] + "은(는) 각성할 수 없어요."
                         : awakened() ? FRUIT[fruit] + "은(는) 이미 각성했어요." : "필요: Lv." + AWAKE_LV + " · 가방에 같은 열매 " + AWAKE_COPIES + "개 (지금 " + bag[fruit] + "개) · " + fmt(AWAKE_COST) + " B";
                 c.drawText(st, lx, y + 66, pt);
-                if (awIdx(fruit) >= 0 && !awakened()) {
-                    int ai = awIdx(fruit); StringBuilder b = new StringBuilder("각성 기술: ");
-                    for (int k = 0; k < NS; k++) { if (k > 0) b.append(" · "); b.append(AWS_NAME[ai][k]); }
+                if (canAwaken(fruit) && !awakened()) {
+                    StringBuilder b = new StringBuilder("각성 기술: ");
+                    for (int k = 0; k < NS; k++) { String an = awName(fruit, k); if (an.isEmpty()) continue; if (k > 0) b.append(" · "); b.append(an); }
                     pt.setTextSize(10.5f); c.drawText(b.toString(), lx, y + 88, pt); pt.setTextSize(12);
                 }
                 pButton(c, new RectF(lx, y + 104, rx, y + 142), trialOn() ? "시련 진행 중" : "각성 시련 시작", 470, canTrial());
