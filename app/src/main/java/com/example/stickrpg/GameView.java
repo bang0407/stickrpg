@@ -676,8 +676,10 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
                 for (int i = 0; i < 4; i++) timer(tx + rnd(-90, 90), gy - rnd(10, 60), 8 + i * 7, dmg / 4f, 8, 1, 0.8f); break;
             case 5:  // 얼음: 빙결 가시 줄
                 for (int i = 0; i < 5; i++) spike(px + pface * (60 + i * 50), 4 + i * 3, dmg / 3f, 2, 1.2f + i * 0.08f); break;
-            case 7: { // 마그마: 용암 웅덩이
-                Atk p = zone(tx, gy - 8, 140, 26, dmg / 5f, 41, 220, 18, 7); p.p2 = 120; break; }
+            case 7: { // 마그마: 용암 웅덩이 / C는 마그마 이럽션(땅에서 솟는 용암 돔)
+                Atk p = zone(tx, gy - 8, 140, 26, dmg / 5f, 41, 220, 18, 7); p.p2 = 120;
+                if (k == 2) for (int i = 0; i < 3; i++) { float dx = tx + (i - 1) * 110; Atk d = shZone(dx, gyAt(dx) - 40, 150, 80, dmg / 3f, 43, 1.1f - Math.abs(i - 1) * 0.25f, 70, 14, 7); d.delay = i * 6; d.kby = -7; }
+                break; }
             case 8: { // 번개: 가까운 적 셋에게 연쇄 번개
                 int n = 0;
                 for (Enemy e : enemies) { if (e.dead || Math.abs(e.x - px) > 420 || n >= 3) continue; bolt(px, py - 60, e.x, e.y - 40, 2); timer(e.x, e.y - 40, 4 + n * 4, dmg / 3f, 3, 1, 0.8f); n++; }
@@ -1183,6 +1185,26 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
                 c.scale(f * s, s); glowE(c, 0, 0, 40, 10, 0xFFD8F4FF, 200);
                 astroke(4); acol(0xFFFFFFFF, al); rf.left = -30; rf.top = -14; rf.right = 30; rf.bottom = 14; c.drawArc(rf, -70, 140, false, ap);
                 astroke(1.6f); acol(0xFFBFE8FF, al); rf.left = -40; rf.top = -18; rf.right = 22; rf.bottom = 18; c.drawArc(rf, -60, 120, false, ap); break;
+            }
+            case 43: {  // 마그마 이럽션: 반구 모양 용암 돔 (빨강 + 검은 얼룩)
+                float w = a.w / 2 * s, h = a.h * s, gy2 = a.h / 2, rise = Math.min(1, a.age / 8f), fade = Math.min(1, a.life / 12f);
+                int al2 = (int) (255 * fade);
+                glowE(c, 0, gy2 - h * 0.4f, w * 1.3f, h * 0.9f, MG, (int) (160 * fade));
+                c.save(); c.translate(0, gy2); c.scale(1, rise);
+                rf.left = -w; rf.top = -h; rf.right = w; rf.bottom = h;
+                fill(); col(MH, al2); c.drawArc(rf, 180, 180, true, pt);
+                fill(); col(MC, (int) (al2 * 0.85f));
+                for (int i = 0; i < 7; i++) {   // 검은 얼룩 무늬 (천천히 흐른다)
+                    float u = ((i * 0.37f + t * 0.004f) % 1f) * 1.8f - 0.9f, v = 0.2f + (i * 0.53f % 0.7f);
+                    float bx = u * w, by = -v * h * (float) Math.sqrt(Math.max(0, 1 - u * u));
+                    float bw2 = w * (0.1f + (i * 0.29f % 0.22f)), bh2 = h * (0.05f + (i * 0.17f % 0.12f));
+                    c.save(); c.rotate(-20 + i * 23 % 50, bx, by); c.drawOval(new RectF(bx - bw2, by - bh2, bx + bw2 * 0.7f, by + bh2), pt);
+                    c.drawOval(new RectF(bx + bw2 * 0.2f, by - bh2 * 0.4f, bx + bw2 * 1.3f, by + bh2 * 0.5f), pt); c.restore();
+                }
+                astroke(2); acol(0xFFFF7A6A, (int) (al2 * 0.6f)); rf.left = -w * 0.8f; rf.top = -h * 0.85f; rf.right = w * 0.6f; rf.bottom = h * 0.6f; c.drawArc(rf, 200, 60, false, ap);
+                c.restore();
+                if (a.age % 3 == 0) addFx(F_DRIP, a.x + rnd(-w, w) * 0.6f, a.y - h * 0.5f, rnd(-2, 2), rnd(-5, -2), 40, rnd(3, 6), MP);
+                break;
             }
             case 42: {  // 지옥 불기둥
                 float w = a.w / 2, h = a.h / 2; glowE(c, 0, 0, w * 1.6f, h, 0xFFFF5A1A, (int) (200 * k));
@@ -2891,7 +2913,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
     private void burstParticle(float x, float y, float vx, float vy, int el) {
         switch (el) {
             case 1: addFx(F_FIRE, x, y, vx, vy, rnd(14, 22), rnd(5, 10), 0); break;
-            case 7: { Fx d = addFx(F_DRIP, x, y, vx, vy - 2, rnd(30, 50), rnd(4, 8), 0xFFD8300E); if (rnd(0, 1) < 0.4f) addFx(F_SMOKE, x, y, vx * 0.3f, -1, 40, rnd(8, 12), 0xFF2A2020); break; }
+            case 7: { Fx d = addFx(F_DRIP, x, y, vx, vy - 2, rnd(30, 50), rnd(4, 8), MP); if (rnd(0, 1) < 0.4f) addFx(F_SMOKE, x, y, vx * 0.3f, -1, 40, rnd(8, 12), 0xFF2A2020); break; }
             case 8: addFx(F_FIRE, x, y, vx, vy, rnd(12, 18), rnd(5, 9), 0); if (rng.nextFloat() < 0.3f) addFx(F_PUFF, x, y, vx * 0.5f, vy * 0.5f, 22, 6, 0xFF6A6A6A); break;
             case 2: addFx(F_SHARD, x, y, vx, vy, 20, rnd(4, 8), ECOL[2]); break;
             case 14: addFx(F_SHARD, x, y, vx, vy, 22, rnd(3, 6), 0xFFFFFFFF); break;
@@ -2903,7 +2925,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
     private void pillarParticle(Atk a) {
         int el = a.elem;
         float x = a.x + rnd(-22, 22), y = a.y + 55;
-        if (el == 7) { addFx(F_DRIP, x, y, rnd(-3, 3), rnd(-6, -2), rnd(30, 50), rnd(4, 8), 0xFFD8300E); addFx(F_SMOKE, x, y, rnd(-0.6f, 0.6f), rnd(-2, -1), 46, rnd(9, 14), 0xFF2A2020); }
+        if (el == 7) { addFx(F_DRIP, x, y, rnd(-3, 3), rnd(-6, -2), rnd(30, 50), rnd(4, 8), MP); addFx(F_SMOKE, x, y, rnd(-0.6f, 0.6f), rnd(-2, -1), 46, rnd(9, 14), 0xFF2A2020); }
         else if (el == 1 || el == 0) addFx(F_FIRE, x, y, rnd(-0.6f, 0.6f), rnd(-5, -2.5f), rnd(18, 28), rnd(7, 13), 0);
         else if (el == 2 || el == 14) addFx(F_SHARD, x, y, rnd(-0.5f, 0.5f), rnd(-5, -2), 22, rnd(5, 8), ECOL[el]);
         else addFx(F_PUFF, x, y, rnd(-0.6f, 0.6f), rnd(-5, -2.5f), rnd(18, 26), rnd(6, 10), ECOL[el]);
@@ -3416,6 +3438,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         col(dark ? 0xFF3A4A5A : 0xFF7CC0E6, 255); c.drawRect(0, hor, W, hor + 5, pt);
         c.save();
         c.translate(-camX, gy - camY);
+        magmaPal(fruit == 7 && awakened());
         flatProps = true;
         for (int i = 0; i < NI; i++) drawIsland(c, i);
         flatProps = false;
@@ -3933,8 +3956,14 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
 
 
     // ================= 렌더: 고유 스킬 그림 =================
+    // 마그마 팔레트: 기본 = 주홍 용암 / 각성 = 새빨간 용암에 검은 얼룩
+    private int MG = 0xFFE0300E, MC = 0xFF1E1412, MH = 0xFFFF6A1E, MD = 0xFFB01A0A, MK = 0xFFFF9A3A, MP = 0xFFD8300E;
+    private void magmaPal(boolean v2) {
+        if (v2) { MG = 0xFFFF1010; MC = 0xFF160404; MH = 0xFFFF2416; MD = 0xFFE00A0A; MK = 0xFFFF5A4A; MP = 0xFFFF1A12; }
+        else { MG = 0xFFE0300E; MC = 0xFF1E1412; MH = 0xFFFF6A1E; MD = 0xFFB01A0A; MK = 0xFFFF9A3A; MP = 0xFFD8300E; }
+    }
     private void magmaBlob(Canvas c, float x, float y, float rx, float ry, float seed, float t) {
-        glowE(c, x, y, rx * 1.7f, ry * 1.7f, 0xFFE0300E, 120);
+        glowE(c, x, y, rx * 1.7f, ry * 1.7f, MG, 120);
         path.reset();
         int n = 16;
         for (int i = 0; i <= n; i++) {
@@ -3944,21 +3973,21 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             if (i == 0) path.moveTo(x + cos(an) * rx * w, yy); else path.lineTo(x + cos(an) * rx * w, yy);
         }
         path.close();
-        fill(); col(0xFF1E1412, 255); c.drawPath(path, pt);
+        fill(); col(MC, 255); c.drawPath(path, pt);
         // 안쪽 용암
         c.save(); c.translate(x, y); c.scale(0.78f, 0.72f); c.translate(-x, -y - ry * 0.05f);
-        pt.setShader(new LinearGradient(0, y - ry, 0, y + ry, 0xFFFF6A1E, 0xFFB01A0A, Shader.TileMode.CLAMP));
+        pt.setShader(new LinearGradient(0, y - ry, 0, y + ry, MH, MD, Shader.TileMode.CLAMP));
         col(0xFFFFFFFF, 255); c.drawPath(path, pt); pt.setShader(null);
         c.restore();
         // 굳은 껍질 조각
-        fill(); col(0xFF1E1412, 235);
+        fill(); col(MC, 235);
         for (int i = 0; i < 4; i++) {
             float a = seed * 3 + i * 1.6f + t * 0.01f;
             float cx = x + cos(a) * rx * 0.42f, cy = y + sin(a) * ry * 0.38f;
             c.drawOval(new RectF(cx - rx * 0.16f, cy - ry * 0.1f, cx + rx * 0.16f, cy + ry * 0.1f), pt);
         }
         // 갈라진 틈 빛
-        astroke(1.4f); acol(0xFFFF6A1E, 220);
+        astroke(1.4f); acol(MH, 220);
         c.drawLine(x - rx * 0.3f, y - ry * 0.1f, x + rx * 0.05f, y + ry * 0.15f, ap);
         c.drawLine(x + rx * 0.05f, y + ry * 0.15f, x + rx * 0.35f, y - ry * 0.05f, ap);
         fill(); col(0xFFFFF0C0, 200); c.drawCircle(x - rx * 0.3f, y - ry * 0.45f, Math.max(1.5f, rx * 0.12f), pt);
@@ -3992,15 +4021,15 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             case 40: magmaBlob(c, a.x, a.y, a.w * 0.55f, a.h * 0.5f, a.x * 0.01f, t); break;
             case 41: {   // 용암 웅덩이
                 float hw = a.w / 2, gy = gyAt(a.x), k = Math.min(1, a.life / 30f);
-                glowE(c, a.x, gy - 10, hw * 1.1f, 40, 0xFFE0300E, (int) (120 * k));
+                glowE(c, a.x, gy - 10, hw * 1.1f, 40, MG, (int) (120 * k));
                 path.reset(); path.moveTo(a.x - hw, gy + 2);
                 for (int i = 0; i <= 10; i++) { float u = i / 10f; path.lineTo(a.x - hw + u * a.w, gy - 6 - 5 * sin(u * 3.14f) - 2 * sin(t * 0.1f + i)); }
                 path.lineTo(a.x + hw, gy + 2); path.close();
-                fill(); col(0xFF1E1412, (int) (255 * k)); c.drawPath(path, pt);
+                fill(); col(MC, (int) (255 * k)); c.drawPath(path, pt);
                 c.save(); c.translate(a.x, gy - 3); c.scale(0.92f, 0.55f); c.translate(-a.x, -(gy - 3));
-                pt.setShader(new LinearGradient(0, gy - 12, 0, gy + 2, 0xFFFF6A1E, 0xFFB01A0A, Shader.TileMode.CLAMP));
+                pt.setShader(new LinearGradient(0, gy - 12, 0, gy + 2, MH, MD, Shader.TileMode.CLAMP));
                 col(0xFFFFFFFF, (int) (255 * k)); c.drawPath(path, pt); pt.setShader(null); c.restore();
-                fill(); col(0xFF1E1412, (int) (220 * k));
+                fill(); col(MC, (int) (220 * k));
                 for (int i = 0; i < (int) (a.w / 40); i++) { float xx = a.x - hw + 20 + i * 40 + sin(t * 0.02f + i) * 8; c.drawOval(new RectF(xx - 9, gy - 7, xx + 9, gy - 3), pt); }
                 for (int i = 0; i < 3; i++) {
                     float ph = (t * 0.06f + i * 0.37f) % 1, xx = a.x - hw * 0.8f + ((i * 97 + (int) (t / 17) * 31) % 100) / 100f * a.w * 0.8f;
@@ -4010,13 +4039,13 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             }
             case 42: {   // 마그마 주먹
                 float s = a.w / 40f;
-                glowE(c, a.x, a.y, a.w * 1.1f, a.h, 0xFFE0300E, 170);
+                glowE(c, a.x, a.y, a.w * 1.1f, a.h, MG, 170);
                 fistPath(a.x, a.y, a.face, s);
-                fill(); col(0xFF1E1412, 255); c.drawPath(path, pt);
+                fill(); col(MC, 255); c.drawPath(path, pt);
                 c.save(); c.translate(a.x, a.y); c.scale(0.8f, 0.8f); c.translate(-a.x, -a.y);
-                pt.setShader(new LinearGradient(0, a.y - 20 * s, 0, a.y + 20 * s, 0xFFFF6A1E, 0xFFB01A0A, Shader.TileMode.CLAMP));
+                pt.setShader(new LinearGradient(0, a.y - 20 * s, 0, a.y + 20 * s, MH, MD, Shader.TileMode.CLAMP));
                 col(0xFFFFFFFF, 255); c.drawPath(path, pt); pt.setShader(null); c.restore();
-                stroke(1.6f); col(0xFF1E1412, 230);
+                stroke(1.6f); col(MC, 230);
                 for (int i = 0; i < 3; i++) c.drawLine(a.x + a.face * 6 * s, a.y - 8 * s + i * 9 * s, a.x + a.face * 14 * s, a.y - 8 * s + i * 9 * s, pt);
                 // 뒤로 늘어지는 마그마 꼬리
                 for (int i = 1; i <= 4; i++) magmaBlob(c, a.x - a.face * (18 + i * 12) * s, a.y + i * 2, (10 - i * 1.6f) * s, (8 - i * 1.2f) * s, i, t);
@@ -4030,19 +4059,19 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
                 for (int i = 1; i <= 3; i++) magmaBlob(c, x - f * (46 + i * 12) * s, y + 10 * s, (9 - i * 2) * s, (7 - i * 1.5f) * s, i + 4, t);
                 // 머리
                 c.save(); c.translate(x, y); c.scale(f * s, s);
-                glowE(c, 10, -4, 50, 34, 0xFFE0300E, 160);
+                glowE(c, 10, -4, 50, 34, MG, 160);
                 path.reset(); path.moveTo(-20, -10); path.quadTo(-10, -30, 14, -22); path.lineTo(40, -12); path.lineTo(42, -2); path.lineTo(8, -2); path.quadTo(-14, 6, -20, -10); path.close();
-                fill(); col(0xFF1E1412, 255); c.drawPath(path, pt);
-                col(0xFFFF5A1E, 255); c.drawOval(new RectF(-12, -22, 24, -6), pt);
+                fill(); col(MC, 255); c.drawPath(path, pt);
+                col(MH, 255); c.drawOval(new RectF(-12, -22, 24, -6), pt);
                 // 아래턱
                 c.save(); c.rotate((float) Math.toDegrees(jaw * 0.6f), 0, -4);
                 path.reset(); path.moveTo(-6, -2); path.lineTo(36, 0); path.lineTo(30, 8); path.quadTo(4, 10, -6, -2); path.close();
-                fill(); col(0xFF1E1412, 255); c.drawPath(path, pt); col(0xFFFF6A1E, 255); c.drawRect(4, 0, 28, 4, pt);
+                fill(); col(MC, 255); c.drawPath(path, pt); col(MH, 255); c.drawRect(4, 0, 28, 4, pt);
                 fill(); col(0xFFFFE6B0, 255); for (int i = 0; i < 4; i++) { path.reset(); path.moveTo(8 + i * 6, 0); path.lineTo(11 + i * 6, -5); path.lineTo(14 + i * 6, 0); path.close(); c.drawPath(path, pt); }
                 c.restore();
                 fill(); col(0xFFFFE6B0, 255); for (int i = 0; i < 4; i++) { path.reset(); path.moveTo(12 + i * 6, -3); path.lineTo(15 + i * 6, 3); path.lineTo(18 + i * 6, -3); path.close(); c.drawPath(path, pt); }
                 // 귀 (뾰족한 마그마)
-                fill(); col(0xFF1E1412, 255); path.reset(); path.moveTo(-8, -18); path.lineTo(-20, -40); path.lineTo(2, -24); path.close(); c.drawPath(path, pt);
+                fill(); col(MC, 255); path.reset(); path.moveTo(-8, -18); path.lineTo(-20, -40); path.lineTo(2, -24); path.close(); c.drawPath(path, pt);
                 glow(c, 18, -15, 10, 0xFFFFE070, 255); fill(); col(0xFFFFF4C0, 255); c.drawCircle(18, -15, 2.6f, pt);
                 c.restore();
                 break;
@@ -5510,7 +5539,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             drawFlyRide(c, true);
             if (dodgeT > 0) glowE(c, px, py - 36, 30, 44, 0xFF9FE6FF, 120);
             boolean lightBody = flyT > 0 && flyElem == 6;   // 빛 비행: 몸 자체가 빛이 된다
-            magmaSkin = fruit == 7 && awakened() && morph == 0 && state != DEAD;
+            magmaSkin = false;   // 킹 레거시 마그마 각성은 몸은 그대로, 스킬 색만 바뀐다
             if (magmaSkin) {
                 glowE(c, px, py - 34, 34, 46, 0xFFE0300E, 90 + (int) (30 * sin(tick * 0.12f)));
                 if (tick % 6 == 0) addFx(F_DRIP, px + rnd(-10, 10), py - rnd(20, 50), pvx * 0.2f, 0.5f, 60, rnd(2.5f, 4), 0xFFD8300E);
